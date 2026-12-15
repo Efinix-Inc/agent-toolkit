@@ -27,4 +27,4 @@ Configure RISC-V debugging when several devices share one JTAG debugger in a dai
 sapphire-riscv-debug.
 
 ## Source
-Efinity RISC-V IDE UG v1.0 p34-36.
+[Efinity RISC-V IDE UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-EMBEDDED-IDE) (pages as of v1.0: p34-36).

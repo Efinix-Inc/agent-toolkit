@@ -25,4 +25,4 @@ Find and fix clock-domain crossings: report CDC paths, add synchronizers and con
 efinity-sta-tcl, efinity-sdc-write, efinity-attributes.
 
 ## Source
-Efinity Timing Closure UG p29-32, p113; Efinity Synthesis UG p33.
+[Efinity Timing Closure UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-TIMING) p29-32, p113; [Efinity Synthesis UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SYNTH) p33.

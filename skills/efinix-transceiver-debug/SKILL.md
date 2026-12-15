@@ -17,7 +17,7 @@ Test transceiver signal quality and run BIST with the Transceiver Debugger. Only
    | A022 | BIST running |
    | A02A / A02E | Error detected |
    | A020 | Not running |
-5. For PCIe, check the polling compliance limits in the Efinity Software UG before judging a result.
+5. For PCIe, check the polling compliance limits in the [Efinity Software UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE) before judging a result.
 
 ## Output
 Lane, BIST status, error counts, next step.
@@ -26,4 +26,4 @@ Lane, BIST status, error counts, next step.
 efinix-board.
 
 ## Source
-Efinity Software UG v19.0 p127-131.
+[Efinity Software UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE) (pages as of v19.0: p127-131).

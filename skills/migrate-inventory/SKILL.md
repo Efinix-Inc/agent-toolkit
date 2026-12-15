@@ -23,10 +23,10 @@ Scan a Xilinx, Intel or Lattice project and list every vendor-specific part to p
 Table: item, file:line, category (I/O, clock, memory, DSP, IP, constraint, attribute, soft CPU), Efinix target, effort, owner skill (migrate-*). Then totals and the suggested device.
 
 ## Rules
-- Exact primitive and interface mappings need the Efinix Titanium Primitives and Interfaces UGs: if they are not available, mark the mapping `to confirm` instead of guessing.
+- Exact primitive and interface mappings need the Efinix Titanium [Primitives](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TIPRIM) and [Interfaces](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TiINTF) UGs: if they are not available, mark the mapping `to confirm` instead of guessing.
 
 ## Related
 All migrate-* skills; next is migrate-rtl-check.
 
 ## Source
-Intel AN 307 (vendor port structure); Efinix Titanium Primitives and Interfaces UGs (needed for exact mappings).
+Intel AN 307 (vendor port structure); Efinix Titanium [Primitives](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TIPRIM) and [Interfaces](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TiINTF) UGs (needed for exact mappings).

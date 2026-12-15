@@ -21,4 +21,4 @@ Read or change pins, clocks and PLLs through the Interface Designer Python API o
 efinity-vcs, migrate-io, migrate-board, efinity-sdc-write.
 
 ## Source
-Efinity Software UG v19.0 p13, p36-37, p70-76.
+[Efinity Software UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE) (pages as of v19.0: p13, p36-37, p70-76).

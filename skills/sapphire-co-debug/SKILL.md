@@ -38,4 +38,4 @@ Efinity 2025.2+ and RISC-V IDE 2025.2+.
 sapphire-riscv-debug, efinix-debug-core, efinix-board.
 
 ## Source
-Efinity RISC-V IDE UG v1.0 p51-62, p65-68.
+[Efinity RISC-V IDE UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-EMBEDDED-IDE) (pages as of v1.0: p51-62, p65-68).

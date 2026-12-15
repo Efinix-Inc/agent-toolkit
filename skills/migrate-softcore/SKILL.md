@@ -62,7 +62,7 @@ The FPGA design around the SoC comes from efinity-project-new; this part is the 
    | GPIO at reset | the pin level before the first write (e.g. Blue Pill PC13 low = LED **on** at boot) |
    | Echo, prompts, timeouts | only if the source does them |
    Write the findings into the firmware's header comment, put the logic in a hardware-free `.c`, and test every row (including overflow followed by a valid line) before building hardware.
-4. **Test without a board or PC compiler.** This PC may have no `gcc`/`clang`/`cl`; that is normal. Use `efx-agent-toolkit\tools\qemu_test.cmd <test.c> <logic.c> -I <dir>` (RISC-V GCC from the IDE + QEMU) as the "host test". Never download or install a compiler for this.
+4. **Test without a board or PC compiler.** This PC may have no `gcc`/`clang`/`cl`; that is normal. Use `efinix-agent-skills\tools\qemu_test.cmd <test.c> <logic.c> -I <dir>` (RISC-V GCC from the IDE + QEMU) as the "host test". Never download or install a compiler for this.
 5. Build with sapphire-firmware-build; flash and check with efinity-flash and efinix-uart (`uart.py ... --raw` shows `\r` and `\n`).
 
 ## Rules
@@ -73,4 +73,4 @@ The FPGA design around the SoC comes from efinity-project-new; this part is the 
 sapphire-app-new, sapphire-firmware-build, sapphire-memory-map, sapphire-riscv-debug.
 
 ## Source
-Intel AN 307 (vendor port structure); Efinix Titanium Primitives and Interfaces UGs (needed for exact mappings); Sapphire SoC UG.
+Intel AN 307 (vendor port structure); Efinix Titanium [Primitives](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TIPRIM) and [Interfaces](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TiINTF) UGs (needed for exact mappings); [Sapphire SoC UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=SAPPHIREUG).

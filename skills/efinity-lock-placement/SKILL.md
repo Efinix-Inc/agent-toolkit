@@ -22,4 +22,4 @@ Lock the placement and routing of a small critical block so it stays fixed while
 efinity-timing, efinity-project-settings.
 
 ## Source
-Efinity Timing Closure UG p80-89.
+[Efinity Timing Closure UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-TIMING) p80-89.

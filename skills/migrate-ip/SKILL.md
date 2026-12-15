@@ -23,4 +23,4 @@ Table: vendor IP, parameters, Efinix IP or `MISSING`, interface differences, eff
 migrate-inventory, efinity-build.
 
 ## Source
-Intel AN 307 (vendor port structure); Efinix Titanium Primitives and Interfaces UGs (needed for exact mappings); Efinity Software UG v19.0 p59-68.
+Intel AN 307 (vendor port structure); Efinix Titanium [Primitives](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TIPRIM) and [Interfaces](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TiINTF) UGs (needed for exact mappings); [Efinity Software UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE) (pages as of v19.0: p59-68).

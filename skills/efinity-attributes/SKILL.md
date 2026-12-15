@@ -37,4 +37,4 @@ Use Efinity synthesis attributes to make synthesis build the intended hardware (
 efinity-reports, efinity-build, migrate-attributes.
 
 ## Source
-Efinity Synthesis UG p20-22, p33-38.
+[Efinity Synthesis UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SYNTH) p20-22, p33-38.

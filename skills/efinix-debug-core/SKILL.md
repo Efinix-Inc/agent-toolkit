@@ -23,4 +23,4 @@ Add, size or remove a Logic Analyzer or Virtual I/O debug core with the batch `m
 efinity-attributes, efinity-reports, sapphire-co-debug.
 
 ## Source
-Efinity Software UG v19.0 p111-126; Efinity Synthesis UG p33-36.
+[Efinity Software UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE) (pages as of v19.0: p111-126); [Efinity Synthesis UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SYNTH) p33-36.

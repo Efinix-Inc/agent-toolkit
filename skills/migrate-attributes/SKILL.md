@@ -25,10 +25,10 @@ Translate vendor synthesis attributes and pragmas into Efinity ones.
 4. Rebuild and check in `map.rpt` that memories and DSPs came out as intended (efinity-reports).
 
 ## Rules
-- Exact primitive and interface mappings need the Efinix Titanium Primitives and Interfaces UGs: if they are not available, mark the mapping `to confirm` instead of guessing.
+- Exact primitive and interface mappings need the Efinix Titanium [Primitives](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TIPRIM) and [Interfaces](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TiINTF) UGs: if they are not available, mark the mapping `to confirm` instead of guessing.
 
 ## Related
 efinity-attributes, migrate-rtl-check, migrate-memory-dsp.
 
 ## Source
-Intel AN 307 (vendor port structure); Efinix Titanium Primitives and Interfaces UGs (needed for exact mappings); Efinity Synthesis UG p31-38.
+Intel AN 307 (vendor port structure); Efinix Titanium [Primitives](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TIPRIM) and [Interfaces](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TiINTF) UGs (needed for exact mappings); [Efinity Synthesis UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SYNTH) p31-38.

@@ -20,7 +20,7 @@ Find out why a programmed FPGA does not run, by checking UART, configuration sta
    | `USERCODE` | Confirms which build is loaded |
 3. **Options vs mode**: bitstream options (active/passive, width, 4-byte addressing, clock) must match the Programmer mode and board straps.
 4. **Firmware offset**: firmware flashed at the address the SoC bootloader reads from: `USER_SOFTWARE_FLASH` in `embedded_sw/<soc>/software/standalone/bootloader/src/bootloaderConfig.h` (commonly 0x380000; 0x500000 on Ti375). `flash.py` prints which address it used. Image size fits in the erased range.
-5. **Programmer errors**: look up the exact message in the Programmer message table of the Efinity Software UG and give its fix.
+5. **Programmer errors**: look up the exact message in the Programmer message table of the [Efinity Software UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE) and give its fix.
 
 ## Output
 Which step failed, the evidence and the fix.
@@ -29,4 +29,4 @@ Which step failed, the evidence and the fix.
 efinity-flash, efinix-uart, efinix-board, sapphire-memory-map, efinix-knowledge-base (look the error or question up there first).
 
 ## Source
-Efinity Software UG v19.0 p159-180.
+[Efinity Software UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE) (pages as of v19.0: p159-180).

@@ -75,15 +75,15 @@ Every skill lives in `skills/<name>/SKILL.md`. Its frontmatter `description` tel
 
 ## Installation
 
-The skills expect the repository at `efx-agent-toolkit/` inside your FPGA project repository, and
-they call the tools by that path (for example `efx-agent-toolkit\tools\build.cmd` on Windows,
-`efx-agent-toolkit/tools/build.sh` on Linux).
+The skills expect the repository at `efinix-agent-skills/` inside your FPGA project repository, and
+they call the tools by that path (for example `efinix-agent-skills\tools\build.cmd` on Windows,
+`efinix-agent-skills/tools/build.sh` on Linux).
 
 ### 1. Add the toolkit to your project
 
 ```
 cd <your-fpga-project-repo>
-git submodule add https://github.com/Efinix-Inc/efinix-agent-skills.git efx-agent-toolkit
+git submodule add https://github.com/Efinix-Inc/efinix-agent-skills.git efinix-agent-skills
 ```
 
 A plain `git clone` into the same folder works too.
@@ -94,7 +94,7 @@ Agents discover skills in `.claude/skills/` (Claude Code) and `.agents/skills/` 
 Agent Skills tools). `sync_skills.py` writes a small pointer file there for every toolkit skill:
 
 ```
-python efx-agent-toolkit\tools\sync_skills.py --write
+python efinix-agent-skills\tools\sync_skills.py --write
 ```
 
 Without `--write` it only checks and exits with 1 if any pointer is out of date. Pointers link to the
@@ -107,13 +107,13 @@ Skills of your own in those folders are never touched.
 Ask the agent to run **efinity-doctor**, or run the environment check yourself:
 
 ```
-efx-agent-toolkit\tools\env.cmd
+efinix-agent-skills\tools\env.cmd
 ```
 
 On Linux, source the shell version instead:
 
 ```
-. efx-agent-toolkit/tools/env.sh
+. efinix-agent-skills/tools/env.sh
 ```
 
 ## Quick start
@@ -132,15 +132,15 @@ Typical prompts once the skills are registered:
 The same steps work by hand from the project repository root:
 
 ```
-efx-agent-toolkit\tools\build.cmd <project-folder> <app>
-efx-agent-toolkit\tools\flash.cmd <project-folder> <app> --expect "Hello"
+efinix-agent-skills\tools\build.cmd <project-folder> <app>
+efinix-agent-skills\tools\flash.cmd <project-folder> <app> --expect "Hello"
 ```
 
 On Linux:
 
 ```
-efx-agent-toolkit/tools/build.sh <project-folder> <app>
-efx-agent-toolkit/tools/flash.sh <project-folder> <app> --expect "Hello"
+efinix-agent-skills/tools/build.sh <project-folder> <app>
+efinix-agent-skills/tools/flash.sh <project-folder> <app> --expect "Hello"
 ```
 
 `<app>` is the app's folder under `embedded_sw/<soc>/software/standalone/`, either by name (`gpioDemo`)

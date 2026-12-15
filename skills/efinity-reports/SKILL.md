@@ -8,7 +8,7 @@ description: "Summarise an Efinity build's reports in a few lines and compare th
 Summarise an Efinity build's reports in about 15 lines and compare them with a saved baseline.
 
 ## Steps
-0. Quick summary first: `python efx-agent-toolkit\tools\reports.py <project-folder>` prints XLR/LUT/FF/BRAM/DSP/IO/GBUF use (from `place.rpt` Resource Summary), unused interface pins, and worst setup/hold slack per clock; exit 1 if any slack is negative. Read the reports below only for what it does not cover.
+0. Quick summary first: `python efinix-agent-skills\tools\reports.py <project-folder>` prints XLR/LUT/FF/BRAM/DSP/IO/GBUF use (from `place.rpt` Resource Summary), unused interface pins, and worst setup/hold slack per clock; exit 1 if any slack is negative. Read the reports below only for what it does not cover.
 1. Read from `outflow/`:
    | Report | Take |
    |---|---|
@@ -34,10 +34,10 @@ Warnings: n (new since baseline: m)
 ## Rules
 - Read only. Never paste whole reports.
 
-No `python` on PATH? Run the same tool with Efinity's Python: `efx-agent-toolkit\tools\efx.cmd <tool>.py <args>` (from Git Bash: `cmd.exe //c "efx-agent-toolkit\tools\efx.cmd" <tool>.py <args>`; on Linux: `efx-agent-toolkit/tools/efx.sh <tool>.py <args>`).
+No `python` on PATH? Run the same tool with Efinity's Python: `efinix-agent-skills\tools\efx.cmd <tool>.py <args>` (from Git Bash: `cmd.exe //c "efinix-agent-skills\tools\efx.cmd" <tool>.py <args>`; on Linux: `efinix-agent-skills/tools/efx.sh <tool>.py <args>`).
 
 ## Related
 efinity-build, efinity-timing, efinity-attributes, efinity-messages.
 
 ## Source
-Efinity Software UG v19.0 p270-282; Efinity Synthesis UG p14, p29.
+[Efinity Software UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE) (pages as of v19.0: p270-282); [Efinity Synthesis UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SYNTH) p14, p29.

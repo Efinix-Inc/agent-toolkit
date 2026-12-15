@@ -1,11 +1,11 @@
 """Check (and fix) the skill pointers of a repo that uses this toolkit as a submodule.
 
 Run from the root of the repo that contains the toolkit; any Python 3 (or efx.cmd), no Efinity needed:
-  python efx-agent-toolkit\\tools\\sync_skills.py            check only; exit 1 if out of sync
-  python efx-agent-toolkit\\tools\\sync_skills.py --write    create, update and remove pointers
+  python efinix-agent-skills\\tools\\sync_skills.py            check only; exit 1 if out of sync
+  python efinix-agent-skills\\tools\\sync_skills.py --write    create, update and remove pointers
   [--repo <folder>]                                          repo root (default: current folder)
 
-For every efx-agent-toolkit/skills/<name>/SKILL.md the repo needs the same small pointer in
+For every efinix-agent-skills/skills/<name>/SKILL.md the repo needs the same small pointer in
   .claude/skills/<name>/SKILL.md   (Claude Code)
   .agents/skills/<name>/SKILL.md   (Codex and other Agent Skills tools)
 holding the toolkit skill's name and description line (copied verbatim, so the agent picks the skill on

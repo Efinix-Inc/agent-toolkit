@@ -27,4 +27,4 @@ Sweep the place-and-route optimisation levels and pick the best. Use when timing
 efinity-seed-sweep, efinity-aoe, efinity-closure-options.
 
 ## Source
-Efinity Timing Closure UG p101-104.
+[Efinity Timing Closure UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-TIMING) p101-104.

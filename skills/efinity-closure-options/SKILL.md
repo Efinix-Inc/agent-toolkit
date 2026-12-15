@@ -29,4 +29,4 @@ Tune place-and-route and arithmetic options for timing closure when sweeps alone
 efinity-timing, efinity-project-settings, efinity-seed-sweep.
 
 ## Source
-Efinity Timing Closure UG p95-103, p109.
+[Efinity Timing Closure UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-TIMING) p95-103, p109.

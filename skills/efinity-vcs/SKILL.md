@@ -23,4 +23,4 @@ Keep an Efinity project clean in git: what to commit, readable diffs of project 
 efinity-interface, efinity-project-map.
 
 ## Source
-Efinity Software UG v19.0 p14, p270; Efinity RISC-V IDE UG v1.0 p11, p24.
+[Efinity Software UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE) (pages as of v19.0: p14, p270); [Efinity RISC-V IDE UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-EMBEDDED-IDE) (pages as of v1.0: p11, p24).

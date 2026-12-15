@@ -31,4 +31,4 @@ Check RTL against the Efinix synthesis coding rules before building, so problems
 efinity-build, efinity-attributes, migrate-rtl-check.
 
 ## Source
-Efinity Synthesis UG p13-14, p23, p31-32, p38.
+[Efinity Synthesis UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SYNTH) p13-14, p23, p31-32, p38.

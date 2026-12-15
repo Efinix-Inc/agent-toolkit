@@ -31,4 +31,4 @@ Run the Automated Option Explorer (AOE) to search synthesis and place-and-route 
 efinity-opt-sweep, efinity-seed-sweep, efinity-project-settings.
 
 ## Source
-Efinity Timing Closure UG p90-95.
+[Efinity Timing Closure UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-TIMING) p90-95.

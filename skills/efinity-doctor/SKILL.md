@@ -30,4 +30,4 @@ One line per check: `OK`, `WARN` or `FAIL` + the value found. For every FAIL, on
 efinity-install (fixes), efinix-board (board list), efinity-project-map, efinix-knowledge-base (look the error or question up there first).
 
 ## Source
-Efinity Software UG v19.0 p15-21, p47, p67; Efinity RISC-V IDE UG v1.0 p4, p12-14, p51.
+[Efinity Software UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE) (pages as of v19.0: p15-21, p47, p67); [Efinity RISC-V IDE UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-EMBEDDED-IDE) (pages as of v1.0: p4, p12-14, p51).

@@ -9,8 +9,8 @@ Run and debug 32-bit RISC-V firmware in the QEMU emulator bundled with the RISC-
 
 ## Command line (preferred, no IDE, no board, no PC compiler)
 This is the host test on a PC without `gcc`/`clang`/`cl`: do not download or install a compiler.
-`efx-agent-toolkit\tools\qemu_test.cmd <test.c> <logic.c> [...] -I <include dir>` (Linux: `efx-agent-toolkit/tools/qemu_test.sh`, same arguments)
-- Compiles with the RISC-V GCC from the RISC-V IDE and runs on `qemu-system-riscv32 -M virt` (harness in `efx-agent-toolkit\tools\qemu\`: `start.S`, `sys.c` maps `printf` to the virt UART, `link.ld`).
+`efinix-agent-skills\tools\qemu_test.cmd <test.c> <logic.c> [...] -I <include dir>` (Linux: `efinix-agent-skills/tools/qemu_test.sh`, same arguments)
+- Compiles with the RISC-V GCC from the RISC-V IDE and runs on `qemu-system-riscv32 -M virt` (harness in `efinix-agent-skills\tools\qemu\`: `start.S`, `sys.c` maps `printf` to the virt UART, `link.ld`).
 - For hardware-free code only (parsers, state machines, protocol logic); Sapphire peripherals are not emulated. The test's `main()` prints results and returns 0 on success; exit code 0 = PASS. Output is saved in `.agent-cache\qemu_test\qemu_test_output.txt`.
 - If the compiler or QEMU is not found, set `RISCV_GCC` / `QEMU` to their full paths.
 
@@ -30,4 +30,4 @@ This is the host test on a PC without `gcc`/`clang`/`cl`: do not download or ins
 sapphire-firmware-build, sapphire-riscv-debug.
 
 ## Source
-Efinity RISC-V IDE UG v1.0 p3, p12, p47-48.
+[Efinity RISC-V IDE UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-EMBEDDED-IDE) (pages as of v1.0: p3, p12, p47-48).

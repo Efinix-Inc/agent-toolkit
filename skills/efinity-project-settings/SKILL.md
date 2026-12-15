@@ -34,4 +34,4 @@ Read or change project-level settings (language, include paths, synthesis option
 efinity-build, efinity-reports, efinity-aoe, efinity-closure-options.
 
 ## Source
-Efinity Synthesis UG p4-6, p24-31, p39-44; Efinity Software UG v19.0 p56-57.
+[Efinity Synthesis UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SYNTH) p4-6, p24-31, p39-44; [Efinity Software UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE) (pages as of v19.0: p56-57).

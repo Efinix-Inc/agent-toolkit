@@ -15,11 +15,11 @@ Replace vendor clock generators with an Efinix PLL and work out its settings.
 5. Check clocks in the timing report match the plan (efinity-timing).
 
 ## Rules
-- Exact primitive and interface mappings need the Efinix Titanium Primitives and Interfaces UGs: if they are not available, mark the mapping `to confirm` instead of guessing.
+- Exact primitive and interface mappings need the Efinix Titanium [Primitives](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TIPRIM) and [Interfaces](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TiINTF) UGs: if they are not available, mark the mapping `to confirm` instead of guessing.
 - If an output frequency cannot be reached exactly, report the error in ppm and ask before accepting it.
 
 ## Related
 efinity-interface, efinity-sdc-write, migrate-constraints.
 
 ## Source
-Intel AN 307 (vendor port structure); Efinix Titanium Primitives and Interfaces UGs (needed for exact mappings); Efinity Timing Closure UG p14-28.
+Intel AN 307 (vendor port structure); Efinix Titanium [Primitives](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TIPRIM) and [Interfaces](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TiINTF) UGs (needed for exact mappings); [Efinity Timing Closure UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-TIMING) p14-28.

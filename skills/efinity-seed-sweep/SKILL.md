@@ -26,4 +26,4 @@ Seed table sorted by fmax, chosen seed, before/after fmax.
 efinity-opt-sweep (run first if timing fails badly), efinity-aoe, efinity-timing.
 
 ## Source
-Efinity Timing Closure UG p101-106, p109.
+[Efinity Timing Closure UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-TIMING) p101-106, p109.
