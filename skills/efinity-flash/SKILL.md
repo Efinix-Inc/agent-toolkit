@@ -10,10 +10,10 @@ Flashing is the default; no need to ask. Needs `outflow\<project>.hex` and `buil
 Run from the repo root (Git Bash needs `cmd.exe //c` and backslashes):
 
 ```
-cmd.exe //c "efinix-agent-skills\tools\flash.cmd" <project-folder> <app> [--expect "TEXT"] [--fw-addr ADDR] [--no-flash] [--mode auto|active|jtag_bridge] [--url FTDI_URL] [--loader BIT]
+cmd.exe //c "agent-toolkit\tools\flash.cmd" <project-folder> <app> [--expect "TEXT"] [--fw-addr ADDR] [--no-flash] [--mode auto|active|jtag_bridge] [--url FTDI_URL] [--loader BIT]
 ```
 
-On Linux: `efinix-agent-skills/tools/flash.sh` with the same arguments. Serial ports are `/dev/ttyUSB*` instead of `COMx`; the user needs Efinity's USB rules (`sudo <efinity>/bin/install_usb_driver.sh`) and the `dialout` group, otherwise ports show as busy or the cable is not found.
+On Linux: `agent-toolkit/tools/flash.sh` with the same arguments. Serial ports are `/dev/ttyUSB*` instead of `COMx`; the user needs Efinity's USB rules (`sudo <efinity>/bin/install_usb_driver.sh`) and the `dialout` group, otherwise ports show as busy or the cable is not found.
 
 - `--expect TEXT`: UART text that proves boot: the app's banner, or the repo's AGENTS.md/README text (EVSoC: `"Hello Efinix Edge Vision SoC"`). Always pass it: without it the result is `BOOT UNVERIFIED`, because other ports carry unrelated text (Ti60F225 COM6 `UVC: ...`). Several words work with or without quotes (quotes can be split when passed through `cmd /c`). A pass saves the port and text to `outflow/boot_<app>.txt`.
 - `--fw-addr`: firmware offset in flash. Normally leave it out: `flash.py` reads `USER_SOFTWARE_FLASH` from the generated bootloader, and only if that is missing falls back to `0x380000` (UG-EVSOC), or `0x500000` on Ti375 (TinyML FAQ). Pass it only to override, e.g. with the repo's documented value.
@@ -29,7 +29,7 @@ On Linux: `efinix-agent-skills/tools/flash.sh` with the same arguments. Serial p
 | Ti60F225, T120F324, T120F576 | `active` | Board FTDI SPI port: `erase_flash` (README minimum size, raised to cover the image), then `active` |
 | Every other device (Ti180J484, Ti120, Ti125, Ti375, Topaz, ...) | `jtag_bridge` | Load the flash loader from `<efinity>\pgm\fli\<family>\` over JTAG (file `u<IDCODE>.bit` picked by the device's JTAG ID, e.g. Ti375 → `u006A0A79.bit`; if none matches, each is tried, about a minute each), write the image with `-m jtag_bridge --jtag_bridge_mode erase_and_write` (`jtag_bridge_new` before Efinity 2025.1), then load `outflow\<project>.bit` over JTAG so the design starts and the SoC boots the firmware from flash without a reset |
 
-`efinix-agent-skills\tools\flash.py` does, in order:
+`agent-toolkit\tools\flash.py` does, in order:
 1. Combined image: bitstream at `0x0`, firmware at `--fw-addr`, gaps `0xFF` → `outflow\combined_<app>.hex`, read back to verify.
 2. Opens every COM port at 115200 before the design starts (boot output prints once).
 3. Flashes with the mode from the table above.

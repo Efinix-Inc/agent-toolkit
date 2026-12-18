@@ -6,7 +6,7 @@ Entries use the format in `../SKILL.md`. IDs are `KB-TOOL-nnn`; next free number
 - **Symptom:** `Fatal Python error: init_fs_encoding: failed to get the Python codec of the filesystem encoding` followed by `ModuleNotFoundError: No module named 'encodings'`.
 - **Applies to:** Efinity 2026.1 (bundled Python 3.11), Windows; any project.
 - **Cause:** `<efinity>\python311\bin\python.exe` was run without Efinity's `setup.bat`, so `PYTHONHOME` is not set.
-- **Solution:** Run the tool through `efinix-agent-skills\tools\efx.cmd <tool>.py <args>` (Linux: `efinix-agent-skills/tools/efx.sh`). Never call Efinity's `python.exe` directly or compose `setup.bat && ...` by hand.
+- **Solution:** Run the tool through `agent-toolkit\tools\efx.cmd <tool>.py <args>` (Linux: `agent-toolkit/tools/efx.sh`). Never call Efinity's `python.exe` directly or compose `setup.bat && ...` by hand.
 - **Fixed in:** n/a (expected behaviour of the bundled Python).
 - **Verified:** Efinity 2026.1, Windows 11, 2026-12.
 - **Source:** Toolkit practice (not from an Efinix user guide).

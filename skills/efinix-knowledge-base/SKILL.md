@@ -8,7 +8,7 @@ description: "Confirmed solutions for Efinity, the Efinity RISC-V IDE, Sapphire 
 Curated, confirmed answers: errors with a known cause and solution, and how-to questions with a known answer. Look a problem or question up here before investigating it. If an entry matches, use it and say which entry you used.
 
 ## Where the entries are
-One file per area under `efinix-agent-skills/skills/efinix-knowledge-base/references/`:
+One file per area under `agent-toolkit/skills/efinix-knowledge-base/references/`:
 
 | File | Area | Covers |
 |---|---|---|
@@ -23,9 +23,9 @@ New areas get their own file as entries arrive (for example `ddr.md`, `mipi.md`,
 
 ## How to look up an entry
 1. **Error:** take the exact error line the tool printed (the first error, not the last line of the log). **Question:** take its key terms (IP or feature name, device, tool step).
-2. Search all area files at once for a distinctive part of it: a message code, a quoted phrase, a file, IP or feature name. Leave out paths, numbers and names that differ per project. Example: `grep -rn -i "JTAG Bridge version" efinix-agent-skills/skills/efinix-knowledge-base/references/`. Read only the matching entry, not whole files.
+2. Search all area files at once for a distinctive part of it: a message code, a quoted phrase, a file, IP or feature name. Leave out paths, numbers and names that differ per project. Example: `grep -rn -i "JTAG Bridge version" agent-toolkit/skills/efinix-knowledge-base/references/`. Read only the matching entry, not whole files.
 3. No hit? Open the one area file for the step or topic (table above) and scan its `###` titles.
-4. Check that the entry fits: the **Applies to** versions and devices must cover this project (Efinity version from efinity-doctor, device from `efinix-agent-skills/tools/project.py`).
+4. Check that the entry fits: the **Applies to** versions and devices must cover this project (Efinity version from efinity-doctor, device from `agent-toolkit/tools/project.py`).
 5. If it fits, use the **Solution** or **Answer** and report: `Knowledge base <ID>: <title>; applied <what>`.
 6. If an error entry has a **Fixed in** version and the user is on that version or newer, the entry does not apply: debug normally.
 7. If nothing matches, go to the topic's own skill (efinity-messages for `EFX-xxxx` codes, efinity-build, efinity-flash, efinix-boot-debug, the IP and board skills). Do not use an entry that only looks similar.

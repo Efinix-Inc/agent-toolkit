@@ -10,7 +10,7 @@ Build a one-page summary of the Efinity project and cache it, so later tasks do 
 ## Steps
 1. Find the project file: `<project>.xml` in the project folders (e.g. `cam_single\Ti60F225_dsi`), at most 3 levels below the repo root. If there are several, ask which one.
 2. Look for the cache at `.agent-cache/project-map.md`. If it exists and none of the files listed under "Inputs" in it is newer than the cache, use it and stop.
-3. Otherwise start with `python efinix-agent-skills\tools\project.py <project-folder>` (prints NAME, XML, FAMILY, DEVICE, SOC), then collect:
+3. Otherwise start with `python agent-toolkit\tools\project.py <project-folder>` (prints NAME, XML, FAMILY, DEVICE, SOC), then collect:
    - **Device and family**: from `<project>.xml`.
    - **Top module and HDL sources**: from `<project>.xml`.
    - **IP cores**: one line per `ip/*/settings.json` (IP name, module name, key parameters such as clock frequency, number of cores, memory sizes).
@@ -25,7 +25,7 @@ Build a one-page summary of the Efinity project and cache it, so later tasks do 
 - Read only. Never change project files here.
 - If a value cannot be found, write `unknown`; do not guess.
 
-No `python` on PATH? Run the same tool with Efinity's Python: `efinix-agent-skills\tools\efx.cmd <tool>.py <args>` (from Git Bash: `cmd.exe //c "efinix-agent-skills\tools\efx.cmd" <tool>.py <args>`; on Linux: `efinix-agent-skills/tools/efx.sh <tool>.py <args>`).
+No `python` on PATH? Run the same tool with Efinity's Python: `agent-toolkit\tools\efx.cmd <tool>.py <args>` (from Git Bash: `cmd.exe //c "agent-toolkit\tools\efx.cmd" <tool>.py <args>`; on Linux: `agent-toolkit/tools/efx.sh <tool>.py <args>`).
 
 ## Related
 efinity-build, sapphire-memory-map, efinity-vcs.
