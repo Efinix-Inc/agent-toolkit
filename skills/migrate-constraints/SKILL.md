@@ -15,10 +15,10 @@ Convert vendor timing and pin constraints to Efinity SDC and Interface Designer 
 5. Build and run `check_timing -verbose` (efinity-sta-tcl) to find anything left unconstrained.
 
 ## Rules
-- Exact primitive and interface mappings need the Efinix Titanium Primitives and Interfaces UGs: if they are not available, mark the mapping `to confirm` instead of guessing.
+- Exact primitive and interface mappings need the Efinix Titanium [Primitives](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TIPRIM) and [Interfaces](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TiINTF) UGs: if they are not available, mark the mapping `to confirm` instead of guessing.
 
 ## Related
 efinity-sdc-write, efinity-sdc-lint, migrate-io, efinity-interface.
 
 ## Source
-Intel AN 307 (vendor port structure); Efinix Titanium Primitives and Interfaces UGs (needed for exact mappings); Efinity Timing Closure UG p9-76.
+Intel AN 307 (vendor port structure); Efinix Titanium [Primitives](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TIPRIM) and [Interfaces](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TiINTF) UGs (needed for exact mappings); [Efinity Timing Closure UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-TIMING) p9-76.

@@ -28,4 +28,4 @@ Check SDC files for mistakes that make timing results wrong. Run after any SDC e
 efinity-sdc-write, efinity-timing, efinity-sta-tcl.
 
 ## Source
-Efinity Timing Closure UG p54-56, p67, p108.
+[Efinity Timing Closure UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-TIMING) p54-56, p67, p108.

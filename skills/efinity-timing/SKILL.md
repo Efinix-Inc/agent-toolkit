@@ -8,7 +8,7 @@ description: "Read the timing report and explain what limits fmax: clock summary
 Read the timing report and explain what limits fmax: clock summary, slack per clock pair, critical-path symptoms, high-fanout nets and clock definition mismatches.
 
 ## Steps
-0. Quick check: `python efx-agent-toolkit\tools\reports.py <project-folder>` prints worst setup/hold slack per clock and resources (exit 1 if any slack is negative); `python efx-agent-toolkit\tools\timing.py <project-folder> <project-name>` gives the overall worst slack only (used by build.cmd).
+0. Quick check: `python agent-toolkit\tools\reports.py <project-folder>` prints worst setup/hold slack per clock and resources (exit 1 if any slack is negative); `python agent-toolkit\tools\timing.py <project-folder> <project-name>` gives the overall worst slack only (used by build.cmd).
 1. Open the timing report in `outflow/` (and `<project>.timing.rpt` details).
 2. **Clock summary**: for each clock, user target vs maximum possible frequency. `*` means capped at 1000 MHz by the global clock network. Note the geomean.
 3. **Slack**: list clock pairs with negative setup or hold slack. Negative = not closed.
@@ -27,10 +27,10 @@ Clock table (target, achieved, slack), worst path summary (from, to, levels, sla
 ## Rules
 - Never close timing by changing the clock period or loosening constraints.
 
-No `python` on PATH? Run the same tool with Efinity's Python: `efx-agent-toolkit\tools\efx.cmd <tool>.py <args>` (from Git Bash: `cmd.exe //c "efx-agent-toolkit\tools\efx.cmd" <tool>.py <args>`; on Linux: `efx-agent-toolkit/tools/efx.sh <tool>.py <args>`).
+No `python` on PATH? Run the same tool with Efinity's Python: `agent-toolkit\tools\efx.cmd <tool>.py <args>` (from Git Bash: `cmd.exe //c "agent-toolkit\tools\efx.cmd" <tool>.py <args>`; on Linux: `agent-toolkit/tools/efx.sh <tool>.py <args>`).
 
 ## Related
 efinity-sta-tcl, efinity-sdc-lint, efinity-seed-sweep, efinity-opt-sweep, efinity-aoe, efinity-closure-options.
 
 ## Source
-Efinity Timing Closure UG p77-79, p99-100; Efinity Software UG v19.0 p102.
+[Efinity Timing Closure UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-TIMING) p77-79, p99-100; [Efinity Software UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE) (pages as of v19.0: p102).

@@ -43,4 +43,4 @@ Lauterbach TRACE32 scripts are in `bsp/efinix/<bsp>/lauterbach_trace32` (soft JT
 sapphire-firmware-build, sapphire-memory-map, sapphire-co-debug, sapphire-jtag-chain, efinix-board.
 
 ## Source
-Efinity Software UG v19.0 p125; Sapphire SoC UG; Efinity RISC-V IDE UG v1.0 p26-45, p63-65.
+[Efinity Software UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE) (pages as of v19.0: p125); [Sapphire SoC UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=SAPPHIREUG); [Efinity RISC-V IDE UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-EMBEDDED-IDE) (pages as of v1.0: p26-45, p63-65).

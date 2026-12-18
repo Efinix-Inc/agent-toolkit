@@ -30,4 +30,4 @@ Short answer to the question asked, plus the command used so it can be re-run.
 efinity-timing, efinity-sdc-lint, efinity-cdc.
 
 ## Source
-Efinity Timing Closure UG p58, p110-120.
+[Efinity Timing Closure UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-TIMING) p58, p110-120.

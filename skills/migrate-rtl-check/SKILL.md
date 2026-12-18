@@ -14,11 +14,11 @@ Remove the old vendor's libraries from the RTL and check it against Efinix codin
 4. Set the language options to match the code (SystemVerilog / VHDL version) with efinity-project-settings.
 
 ## Rules
-- Exact primitive and interface mappings need the Efinix Titanium Primitives and Interfaces UGs: if they are not available, mark the mapping `to confirm` instead of guessing.
+- Exact primitive and interface mappings need the Efinix Titanium [Primitives](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TIPRIM) and [Interfaces](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TiINTF) UGs: if they are not available, mark the mapping `to confirm` instead of guessing.
 - Do not change behaviour while cleaning; behaviour changes belong to the mapping skills.
 
 ## Related
 migrate-inventory, efinity-rtl-lint, migrate-attributes.
 
 ## Source
-Intel AN 307 (vendor port structure); Efinix Titanium Primitives and Interfaces UGs (needed for exact mappings); Efinity Synthesis UG p4, p13-14, p23.
+Intel AN 307 (vendor port structure); Efinix Titanium [Primitives](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TIPRIM) and [Interfaces](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TiINTF) UGs (needed for exact mappings); [Efinity Synthesis UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SYNTH) p4, p13-14, p23.

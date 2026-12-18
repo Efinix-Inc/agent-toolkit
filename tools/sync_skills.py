@@ -1,21 +1,22 @@
-"""Check (and fix) the skill pointers of a repo that uses this toolkit as a submodule.
+"""Check (and fix) the skill pointers of a repo that contains this toolkit (as agent-toolkit/).
 
 Run from the root of the repo that contains the toolkit; any Python 3 (or efx.cmd), no Efinity needed:
-  python efx-agent-toolkit\\tools\\sync_skills.py            check only; exit 1 if out of sync
-  python efx-agent-toolkit\\tools\\sync_skills.py --write    create, update and remove pointers
+  python agent-toolkit\\tools\\sync_skills.py            check only; exit 1 if out of sync
+  python agent-toolkit\\tools\\sync_skills.py --write    create, update and remove pointers
   [--repo <folder>]                                          repo root (default: current folder)
 
-For every efx-agent-toolkit/skills/<name>/SKILL.md the repo needs the same small pointer in
+For every agent-toolkit/skills/<name>/SKILL.md, and every skills/<name>/SKILL.md of the repo's own
+(a skills/ folder at the repo root, if it has one), the repo needs the same small pointer in
   .claude/skills/<name>/SKILL.md   (Claude Code)
   .agents/skills/<name>/SKILL.md   (Codex and other Agent Skills tools)
-holding the toolkit skill's name and description line (copied verbatim, so the agent picks the skill on
+holding the skill's name and description line (copied verbatim, so the agent picks the skill on
 the same words) and a link to the real file. Status per pointer:
-  OK       matches the toolkit
-  MISSING  toolkit skill has no pointer            -> --write creates it
+  OK       matches the skill
+  MISSING  skill has no pointer                    -> --write creates it
   STALE    description/link differs (skill edited) -> --write rewrites it
   EXTRA    pointer made by this tool, skill gone   -> --write deletes it
-  LOCAL    pointer folder without this tool's mark -> the repo's own skill; never touched
-Only name/description changes need a sync: pointers link to the toolkit file, so body edits apply at once.
+  LOCAL    pointer folder without this tool's mark -> a skill written there by hand; never touched
+Only name/description changes need a sync: pointers link to the real file, so body edits apply at once.
 After --write, restart the agent session if skills were added or removed, so the skill list reloads.
 """
 import argparse
@@ -53,14 +54,24 @@ def pointer(skill_md):
         sys.exit(f"FAIL: {skill_md}: name '{name}' must equal its folder '{folder}'")
     if not desc:
         sys.exit(f"FAIL: {skill_md}: no description line")
+    target = skill_md.parent.relative_to(repo).as_posix() + "/SKILL.md"
     return (f"---\nname: {name}\n{desc}\n---\n\n{MARK}\n\n"
-            f"Read and follow [{rel}/skills/{name}/SKILL.md](../../../{rel}/skills/{name}/SKILL.md). "
+            f"Read and follow [{target}](../../../{target}). "
             "Paths in it are relative to the repo root.\n")
 
 
 want = {p.parent.name: pointer(p) for p in sorted(SKILLS.glob("*/SKILL.md"))}
 if not want:
     sys.exit(f"FAIL: no skills in {SKILLS}")
+n_toolkit = len(want)
+OWN = repo / "skills"
+if OWN.is_dir() and OWN.resolve() != SKILLS.resolve():
+    for p in sorted(OWN.glob("*/SKILL.md")):
+        if p.parent.name in want:
+            sys.exit(f"FAIL: {p.relative_to(repo).as_posix()}: a toolkit skill already has the name "
+                     f"'{p.parent.name}'; rename the repo's skill")
+        want[p.parent.name] = pointer(p)
+n_own = len(want) - n_toolkit
 
 counts, todo = {"OK": 0, "MISSING": 0, "STALE": 0, "EXTRA": 0, "LOCAL": 0}, []
 for d in DIRS:
@@ -99,7 +110,8 @@ for state, f, text in todo:
 
 summary = ", ".join(f"{k} {v}" for k, v in counts.items() if v)
 if not todo:
-    print(f"SYNC OK: {len(want)} toolkit skills, pointers in {' and '.join(DIRS)} match ({summary})")
+    own = f" + {n_own} repo skills" if n_own else ""
+    print(f"SYNC OK: {n_toolkit} toolkit skills{own}, pointers in {' and '.join(DIRS)} match ({summary})")
     sys.exit(0)
 if a.write:
     added = any(s in ("MISSING", "EXTRA") for s, _, _ in todo)

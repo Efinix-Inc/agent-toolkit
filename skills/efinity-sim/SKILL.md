@@ -25,4 +25,4 @@ Run RTL or post-synthesis simulation through the Efinity flow and summarise the 
 efinity-rtl-lint, efinity-reports, migrate-verify.
 
 ## Source
-Efinity Software UG v19.0 p103-107.
+[Efinity Software UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE) (pages as of v19.0: p103-107).

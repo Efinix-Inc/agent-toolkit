@@ -38,4 +38,4 @@ Clean-build Sapphire RISC-V firmware from the command line with the BSP makefile
 efinity-build, sapphire-app-new, efinity-flash, sapphire-riscv-debug.
 
 ## Source
-Efinity RISC-V IDE UG v1.0 p4, p15-17, p24-25.
+[Efinity RISC-V IDE UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-EMBEDDED-IDE) (pages as of v1.0: p4, p15-17, p24-25).

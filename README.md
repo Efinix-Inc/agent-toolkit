@@ -1,4 +1,4 @@
-# Efinix Agent Skills
+# Agent Toolkit
 
 Agent skills and command-line tools that let AI coding agents (Claude Code, OpenAI Codex and other
 [Agent Skills](https://agentskills.io)-compatible tools) work with **Efinix® FPGAs** and the
@@ -75,18 +75,24 @@ Every skill lives in `skills/<name>/SKILL.md`. Its frontmatter `description` tel
 
 ## Installation
 
-The skills expect the repository at `efx-agent-toolkit/` inside your FPGA project repository, and
-they call the tools by that path (for example `efx-agent-toolkit\tools\build.cmd` on Windows,
-`efx-agent-toolkit/tools/build.sh` on Linux).
+The skills expect this folder at `agent-toolkit/` in the root of your FPGA project repository, and
+they call the tools by that path (for example `agent-toolkit\tools\build.cmd` on Windows,
+`agent-toolkit/tools/build.sh` on Linux).
 
 ### 1. Add the toolkit to your project
 
+Add this repository as a Git submodule at `agent-toolkit/`:
+
 ```
 cd <your-fpga-project-repo>
-git submodule add https://github.com/Efinix-Inc/efinix-agent-skills.git efx-agent-toolkit
+git submodule add https://github.com/Efinix-Inc/efinix-agent-skills.git agent-toolkit
 ```
 
-A plain `git clone` into the same folder works too.
+Reference designs that use the toolkit, such as [EVSoC](https://github.com/Efinix-Inc/evsoc), already
+have it. Clone them with `git clone --recurse-submodules`, or run `git submodule update --init` in a
+clone made without it. The submodule records which toolkit commit the project uses. To move to a newer
+toolkit, run `git submodule update --remote agent-toolkit`, run step 2 again and commit the change.
+Never edit files inside `agent-toolkit/`: change them in this repository instead.
 
 ### 2. Register the skills with your agent
 
@@ -94,7 +100,7 @@ Agents discover skills in `.claude/skills/` (Claude Code) and `.agents/skills/` 
 Agent Skills tools). `sync_skills.py` writes a small pointer file there for every toolkit skill:
 
 ```
-python efx-agent-toolkit\tools\sync_skills.py --write
+python agent-toolkit\tools\sync_skills.py --write
 ```
 
 Without `--write` it only checks and exits with 1 if any pointer is out of date. Pointers link to the
@@ -102,18 +108,22 @@ toolkit's own `SKILL.md`, so body edits apply at once. Re-run it only when a ski
 or its description changes. Restart the agent session afterwards so it reloads the skill list.
 Skills of your own in those folders are never touched.
 
+Skills that belong to your project go in a `skills/` folder at the repository root
+(`skills/<name>/SKILL.md`, `name` equal to the folder name). `sync_skills.py` makes pointers for
+them too, so both agents find them from one copy.
+
 ### 3. Check the setup
 
 Ask the agent to run **efinity-doctor**, or run the environment check yourself:
 
 ```
-efx-agent-toolkit\tools\env.cmd
+agent-toolkit\tools\env.cmd
 ```
 
 On Linux, source the shell version instead:
 
 ```
-. efx-agent-toolkit/tools/env.sh
+. agent-toolkit/tools/env.sh
 ```
 
 ## Quick start
@@ -132,15 +142,15 @@ Typical prompts once the skills are registered:
 The same steps work by hand from the project repository root:
 
 ```
-efx-agent-toolkit\tools\build.cmd <project-folder> <app>
-efx-agent-toolkit\tools\flash.cmd <project-folder> <app> --expect "Hello"
+agent-toolkit\tools\build.cmd <project-folder> <app>
+agent-toolkit\tools\flash.cmd <project-folder> <app> --expect "Hello"
 ```
 
 On Linux:
 
 ```
-efx-agent-toolkit/tools/build.sh <project-folder> <app>
-efx-agent-toolkit/tools/flash.sh <project-folder> <app> --expect "Hello"
+agent-toolkit/tools/build.sh <project-folder> <app>
+agent-toolkit/tools/flash.sh <project-folder> <app> --expect "Hello"
 ```
 
 `<app>` is the app's folder under `embedded_sw/<soc>/software/standalone/`, either by name (`gpioDemo`)
@@ -197,8 +207,8 @@ to your project's `.gitignore`.
   Efinity install or a board attached to a Linux PC.
 - Skills describe GUI steps (Interface Designer, IP Manager, Debugger) that the user performs; the agent prepares and checks them.
 
-Please report problems with the Efinity version, device and the tool's `FAIL` line in
-[GitHub Issues](https://github.com/Efinix-Inc/efinix-agent-skills/issues).
+Please report problems, with the Efinity version, device and the tool's `FAIL` line, in the issue tracker of
+the project you got the toolkit from, or to [Efinix support](https://www.efinixinc.com/support/).
 
 ## Contributing
 

@@ -31,7 +31,7 @@ Create a new Standalone or FreeRTOS firmware app from the Sapphire BSP, or bring
    ```
    `bsp.mk` builds `BSP_PATH` from the `BSP` variable: `build.cmd` sets `BSP=efinix/<dir under bsp\efinix>` automatically; when running `make` by hand pass it (`make BSP=efinix/EfxSapphireSoc`). Keep the include lines as in the copied example; FreeRTOS examples differ.
 4. FreeRTOS apps: use the kernel bundled with the BSP unless the user names another.
-5. Put hardware-free logic (parsers, state machines) in its own `.c` with no register access, so it can be tested without a board: `efx-agent-toolkit\tools\qemu_test.cmd <test.c> <logic.c> -I src`.
+5. Put hardware-free logic (parsers, state machines) in its own `.c` with no register access, so it can be tested without a board: `agent-toolkit\tools\qemu_test.cmd <test.c> <logic.c> -I src`.
 6. Build once with sapphire-firmware-build.
    If the repo `.gitignore` ignores the generated BSP example apps, un-ignore yours by appending one line such as `!<project>/embedded_sw/<soc>/software/standalone/<app>/` (keep its `build/` ignored).
 7. Tell the user: in the RISC-V IDE, import with **Import > Efinix Makefile Project** (the IDE treats any folder with a makefile as a project). Launch configs are generated per TAP: `_trion` / `_ti` / `_tz` (hard TAP), `_softTap`, and `_mc` variants when the SoC has more than one core.
@@ -46,4 +46,4 @@ Create a new Standalone or FreeRTOS firmware app from the Sapphire BSP, or bring
 sapphire-firmware-build, sapphire-riscv-debug, sapphire-memory-map.
 
 ## Source
-Efinity RISC-V IDE UG v1.0 p8-11, p16-23, p27-29.
+[Efinity RISC-V IDE UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-EMBEDDED-IDE) (pages as of v1.0: p8-11, p16-23, p27-29).

@@ -23,4 +23,4 @@ Write timing constraints for clocks, I/O and exceptions from the project's inter
 efinity-sdc-lint, efinity-cdc, efinity-timing, migrate-constraints.
 
 ## Source
-Efinity Timing Closure UG p9-53, p58-76.
+[Efinity Timing Closure UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-TIMING) p9-53, p58-76.

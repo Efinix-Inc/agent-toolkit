@@ -12,7 +12,7 @@ Turn Efinity logs into a short list of what matters: the meaning and fix for eac
 2. Group by message code (`EFX-xxxx`); count each.
 3. For each code give the official meaning and fix:
    - If `references/efx-codes.md` exists in this skill folder, use it.
-   - Otherwise look the code up in the Efinity Software UG (message tables) or Synthesis UG if a copy is available; if not, say "meaning not on file" rather than guessing.
+   - Otherwise look the code up in the [Efinity Software UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE) (message tables) or the [Efinity Synthesis UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SYNTH); if you cannot open them, say "meaning not on file" rather than guessing.
 4. Hide codes listed in the project's known-harmless file `.agents/known-warnings.txt` (one code or message pattern per line, with a reason). Show only codes that are new compared with the last run.
 5. To silence a harmless warning in the tools themselves, add it to the `--msg_suppression_list` file (shared by synthesis and place-and-route) and note the reason.
 
@@ -38,4 +38,4 @@ Warnings: m new, k known-harmless hidden
 efinity-build, efinity-reports, efinity-sdc-lint, efinix-knowledge-base (look the error or question up there first).
 
 ## Source
-Efinity Software UG v19.0 p198-267; Efinity Synthesis UG p29, p58-79; Efinity Timing Closure UG p107.
+[Efinity Software UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SOFTWARE) (pages as of v19.0: p198-267); [Efinity Synthesis UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SYNTH) p29, p58-79; [Efinity Timing Closure UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-TIMING) p107.

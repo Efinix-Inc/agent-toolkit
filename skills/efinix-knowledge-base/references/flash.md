@@ -9,7 +9,7 @@ Entries use the format in `../SKILL.md`. IDs are `KB-FLASH-nnn`; next free numbe
 - **Solution:** Use the loader named after the device's JTAG IDCODE: `<efinity>/pgm/fli/<family>/u<IDCODE>.bit` (IDCODEs are in `<efinity>/pgm/bin/device_db.xml`; Ti375 is `u006A0A79.bit`). `flash.py` picks it automatically; pass `--loader <file>` to force one. Trying loaders blindly costs about a minute each.
 - **Fixed in:** n/a (expected: each die needs its own loader).
 - **Verified:** Ti375C529 Development Kit, Efinity 2026.1, 2026-12 (wrong loaders gave this message; `u006A0A79.bit` flashed and booted).
-- **Source:** Efinity online user guide, Program using a JTAG Bridge; AN 048 (JTAG IDs).
+- **Source:** Efinity online user guide, Program using a JTAG Bridge; [AN 048](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=AN048) (JTAG IDs).
 
 ### KB-FLASH-002: Image merger prints `Unexpected error ... NoneType`
 - **Symptom:** Efinity's combine/merge step prints `Unexpected error` mentioning `NoneType` but still writes the output file.
