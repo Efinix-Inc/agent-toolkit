@@ -85,7 +85,7 @@ Add this repository as a Git submodule at `agent-toolkit/`:
 
 ```
 cd <your-fpga-project-repo>
-git submodule add https://github.com/Efinix-Inc/efinix-agent-skills.git agent-toolkit
+git submodule add https://github.com/Efinix-Inc/agent-toolkit.git agent-toolkit
 ```
 
 Reference designs that use the toolkit, such as [EVSoC](https://github.com/Efinix-Inc/evsoc), already
