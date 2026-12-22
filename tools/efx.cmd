@@ -5,6 +5,8 @@ rem The arguments after <tool.py> are passed through unchanged (KEY=VALUE stays 
 setlocal
 if "%~1"=="" (echo usage: efx.cmd ^<tool.py^> [args] & exit /b 2)
 call "%~dp0env.cmd" || exit /b 1
+rem setup.bat points QT_PLUGIN_PATH at the Efinity app's Qt; Python needs its own (same as Efinity's python3.bat).
+set "QT_PLUGIN_PATH=%EFINITY_HOME%/python311"
 set "T=%~1"
 if not exist "%T%" set "T=%~dp0%~1"
 set "ALL=%*"
