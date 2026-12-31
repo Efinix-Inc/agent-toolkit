@@ -8,6 +8,9 @@
   run_log.py show  [--last N]                        rows plus total wall time (first start -> last end)
   run_log.py bundle --out .agent-cache/repro.zip --files <file or glob> [...]
 
+build.cmd / build.sh (FPGA step, map-only too) and flash.cmd / flash.sh log themselves through auto() below, into the
+.agent-cache/run-log.csv of the repo that holds the project. Set RUN_LOG=0 to switch that off.
+
 Never type a duration you did not measure: use start/end, or leave --duration empty.
 """
 import argparse
@@ -15,8 +18,10 @@ import csv
 import datetime
 import glob
 import json
+import os
 import subprocess
 import sys
+import time
 import zipfile
 from pathlib import Path
 
@@ -29,10 +34,10 @@ def now():
     return datetime.datetime.now().replace(microsecond=0)
 
 
-def commit():
+def commit(cwd=None):
     try:
-        r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=5)
-        dirty = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, timeout=5).stdout.strip()
+        r = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=cwd, capture_output=True, text=True, timeout=5)
+        dirty = subprocess.run(["git", "status", "--porcelain"], cwd=cwd, capture_output=True, text=True, timeout=5).stdout.strip()
         return r.stdout.strip() + ("+dirty" if dirty else "") if r.returncode == 0 else ""
     except (OSError, subprocess.SubprocessError):
         return ""
@@ -45,16 +50,40 @@ def load_starts():
         return {}
 
 
-def write_row(kind, step, change, result, duration, note):
-    LOG.parent.mkdir(parents=True, exist_ok=True)
+def write_row(kind, step, change, result, duration, note, root=Path(".")):
+    log = Path(root) / LOG
+    log.parent.mkdir(parents=True, exist_ok=True)
     rows = []
-    if LOG.exists():  # older logs without the step column are rewritten with it
-        rows = list(csv.DictReader(LOG.open(encoding="utf-8")))
-    rows.append(dict(zip(COLS, [now().isoformat(), kind, step, commit(), change, result, duration, note])))
-    with LOG.open("w", newline="", encoding="utf-8") as f:
+    if log.exists():  # older logs without the step column are rewritten with it
+        with log.open(encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+    rows.append(dict(zip(COLS, [now().isoformat(), kind, step, commit(root), change, result, duration, note])))
+    with log.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, COLS, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
+
+
+def auto(kind, project, started, result, note=""):
+    """One row for a run the toolkit timed itself. Never lets a logging problem disturb the build or flash."""
+    if os.environ.get("RUN_LOG") == "0":
+        return
+    try:
+        proj = Path(project).resolve()
+        root = next((d for d in (proj, *proj.parents) if (d / ".git").exists()), Path.cwd())
+        step = proj.relative_to(root).as_posix() if root in (proj, *proj.parents) else proj.name
+        write_row(kind, step, "", result, str(int(time.time() - started)), note, root)
+    except Exception as e:  # noqa: BLE001
+        print(f"NOTE: run not logged ({type(e).__name__}: {e})")
+
+
+def member(path):
+    """Name inside the bundle: relative to the repo root (or the current folder), never with '..' or a drive."""
+    p = Path(path).resolve()
+    root = next((d for d in (Path.cwd(), *Path.cwd().parents) if (d / ".git").exists()), Path.cwd())
+    if root in p.parents:
+        return p.relative_to(root).as_posix()
+    return "outside/" + "/".join(x.replace(":", "") for x in p.parts[1:])
 
 
 def main():
@@ -112,9 +141,9 @@ def main():
         files = sorted({p for pat in a.files for p in glob.glob(pat, recursive=True) if Path(p).is_file()})
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
             for p in files:
-                z.write(p)
+                z.write(p, member(p))
             if LOG.exists():
-                z.write(LOG)
+                z.write(LOG, member(LOG))
         print(f"BUNDLE {out}: {len(files)} files" + (" + run log" if LOG.exists() else ""))
     return 0
 

@@ -10,18 +10,19 @@ Read or change project-level settings (language, include paths, synthesis option
 ## Settings reference
 | Area | Options |
 |---|---|
-| Verilog | `verilog_2k`, `verilog_95`, `SystemVerilog2005`, `SystemVerilog2009` |
+| Verilog | `verilog_2k`, `verilog_95`, `SystemVerilog2005`, `SystemVerilog2009` (names in the GUI; the `.xml` stores short ones such as `sv_09`) |
+| Include folders | `include` parameter |
 | VHDL | `vhdl_2008`, `vhdl_1993`; VHDL libraries; `--hdl-compile-unit` |
 | Synthesis goal | `--mode speed` / `speed2` / `area` / `area2` / `power` / `cong` |
 | Retiming | `--retiming 0/1/2` |
 | Fanout | `--fanout-limit <n>` |
 | Other synthesis | `--infer-clk-enable`, `--seq_opt`, `--mult-auto-pipeline`, `--insert-carry-skip` |
 | Out-of-context (2025.2+) | Export/import `.ooc` + `.stub.v`; OOC blocks cannot take top-module parameters |
-| Flow hooks (2026.2+) | User script at pre/post synthesis, place, route, programmer; a non-zero exit stops the flow |
+| Flow hooks (2026.2+) | User script at pre/post synthesis, place, route, programmer; a non-zero exit stops the flow. The automatic flow skips `post_place` and `pre_route` unless place and route run as separate stages |
 
 ## Steps
 1. Read current settings from `<project>.xml` and show them.
-2. Save a baseline: last build's resources and timing (efinity-reports).
+2. Save a baseline: `baseline.py <project-folder> save` (efinity-build).
 3. Change one setting in `<project>.xml` (keep a `.bak` copy), rebuild (efinity-build).
 4. Compare against the baseline and report the difference.
 5. If the change does not help, restore the `.bak`.

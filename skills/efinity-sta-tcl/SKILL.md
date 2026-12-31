@@ -8,14 +8,15 @@ description: "Query timing in batch with Efinity's STA Tcl shell instead of the 
 Query timing in batch with Efinity's STA Tcl shell instead of the GUI, for detail the default report does not give.
 
 ## Steps
-1. From the project folder after a build, start the shell: `efx_run -f sta_tclsh` (Windows: `efx_run.bat`).
-2. Write the commands into a Tcl file under `outflow/` and redirect output to a file there; read only summaries back.
+1. From the project folder after a build, write the commands into a Tcl file under `outflow/`. `-file <name>` is already relative to `outflow/`: give the bare name. A failed `report_timing` is not a Tcl error, so check the output for `Failed` or `no va`.
+2. Run it: `efx_run.bat <project>.xml -f sta_tclsh -t outflow/<file>.tcl` (Linux: `efx_run`). On Windows put these lines in a small `.cmd` file under `.agent-cache\` and run that, because quoting fails in Git Bash when the path has a space: `call "<repo>\agent-toolkit\tools\env.cmd"`, `cd /d "<project>"`, `efx_run.bat ...`. Without `-t` it opens an interactive shell and waits, which blocks an agent. Read only summaries back.
 3. Common commands:
    | Need | Command |
    |---|---|
-   | Overview | `report_timing_summary` |
+   | Overview | `report_timing_summary -file <name>` (without `-file` it overwrites `<project>.timing.rpt`) |
    | Specific path | `report_timing -from <x> -to <y> -through <z> -setup` / `-hold` |
    | More paths | `-npaths <n> -nworst <n>`, `-detail summary` |
+   | Between clocks | `report_timing -from_clock <c1> -to_clock <c2> -npaths <n>` (`-from [get_clocks ...]` fails) |
    | Clocks | `report_clocks` |
    | Clock-domain crossings | `report_cdc -details` |
    | Ignored exceptions | `report_exceptions -ignored` |

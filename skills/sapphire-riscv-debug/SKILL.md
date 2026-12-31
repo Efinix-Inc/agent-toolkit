@@ -9,7 +9,7 @@ Debug Sapphire RISC-V firmware on the board with OpenOCD and GDB in batch mode (
 
 ## Steps
 1. **Build for debug**: `DEBUG=yes` (and `DEBUG_OG=yes` for -Og) with sapphire-firmware-build. Note smpDemo defaults to `DEBUG=no`.
-2. **Pick the config** from `bsp/efinix/<bsp>/openocd/` (`debug_<type>.cfg`) by family (`FAMILY_TYPE_*` in `soc.h`) and TAP type:
+2. **Pick the config** from `bsp/efinix/<bsp>/openocd/` (`debug_<type>.cfg`) by family (`agent-toolkit/tools/project.py <project-folder>` prints it) and TAP type:
    | Board / TAP | Launch config |
    |---|---|
    | Trion, hard TAP | `<app>_trion.launch` |
@@ -17,7 +17,7 @@ Debug Sapphire RISC-V firmware on the board with OpenOCD and GDB in batch mode (
    | Topaz, hard TAP | `<app>_tz.launch` |
    | Soft JTAG TAP (FTDI cable on GPIO) | `<app>_softTap.launch` |
    | More than 1 core (SMP) | same names with `_mc` |
-   The `.launch` files hold the exact OpenOCD command line; read it instead of guessing.
+   The `.launch` files hold the exact OpenOCD command line; read it instead of guessing. They appear only after the IDE imported the app; without them use `ftdi_<x>.cfg` + `debug_<x>.cfg` from the BSP's `openocd` folder (`_ti`, `_tz`, none for Trion), as `jtag_read.py` does.
 3. **Start OpenOCD** (from the RISC-V IDE install) with that config in the background. GDB ports: 3333 core 0, 3334 core 1, 3335 core 2, 3336 core 3.
 4. **GDB in batch** (the GDB in the IDE's `toolchain\bin`: `riscv-none-elf-gdb` from IDE 2026.1, `riscv-none-embed-gdb` in older IDEs): `target extended-remote :3333`, then `monitor halt` (or `interrupt`), `bt`, `info registers`, `x/16xw <addr>`, `print <var>`. To load and run: `load <app>.elf`, `continue`.
 5. Read CSR names from `openocd/sapphire_soc_32bit-reg.xml` and peripheral registers from `sapphire_soc_xsvd.json` when reporting.

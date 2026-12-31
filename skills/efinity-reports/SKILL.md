@@ -20,7 +20,7 @@ Summarise an Efinity build's reports in about 15 lines and compare them with a s
    | `<project>.pinout.csv`, `interface.csv` | Only if asked about pins |
    | error/warning logs | Warning count per stage |
 2. Check inference: memories became BRAM or registers as intended, multipliers became DSP, no unexpected latches, no large "removed FF" counts in your own logic.
-3. Baseline: if `.agent-cache/report-baseline.json` exists, show the change for LUT, FF, BRAM, DSP, worst slack and warning count. If the user approves the result, overwrite the baseline.
+3. Baseline: `python agent-toolkit/tools/baseline.py <project-folder> compare` prints the change in resources and slack since the saved build; `baseline.py <project-folder> save` stores a new one once the user accepts the result. This is the only baseline; do not keep a second one.
 
 ## Output
 ```

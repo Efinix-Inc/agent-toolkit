@@ -14,13 +14,18 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent))
+from project import fw_glob, own_bootloader  # noqa: E402
+
 PRJ = "{http://www.efinixinc.com/enf_proj}"
 SKIP = {"outflow", "work_syn", "work_pnr", "work_pt", "ooc", "sim", ".git", "embedded_sw", "node_modules"}
 
 
 def projects(root):
     for x in sorted(root.rglob("*.xml")):
-        if x.name.endswith(".peri.xml") or SKIP & set(x.relative_to(root).parts):
+        parts = x.relative_to(root).parts
+        if x.name.endswith(".peri.xml") or SKIP & set(parts) or any(
+                q.startswith((".agent-cache", "run_AOE", "run_sweep")) for q in parts):
             continue
         try:
             r = ET.parse(x).getroot()
@@ -117,7 +122,7 @@ def soc_config(folder, soc):
     per = [p for p in ("UART0", "UART1", "UART2", "SPI0", "SPI1", "SPI2", "I2C0", "I2C1", "I2C2",
                        "USER_TIMER0", "USER_TIMER1", "USER_TIMER2", "WDT0") if on(p)]
     gpio = [f"{g}({c.get(g + 'Width', '?')} bit)" for g in ("GPIO0", "GPIO1") if on(g)]
-    soc_h = sorted(folder.glob("embedded_sw/*/bsp/efinix/*/include/soc.h"))
+    soc_h = fw_glob(folder, "bsp/efinix/*/include/soc.h")
     real = {}
     if soc_h:  # the generated BSP has the real addresses; settings.json offsets are only an estimate
         th = soc_h[0].read_text(encoding="utf-8", errors="replace")
@@ -128,7 +133,8 @@ def soc_config(folder, soc):
     lines = [f"{c.get('Frequency', '?')} MHz CPU x{c.get('CpuCount', '?')}, peripherals "
              f"{c.get('PeriFrequency', '?')} MHz | " + (" ".join(per) or "no UART/SPI/I2C"),
              "GPIO: " + (", ".join(gpio) if gpio else
-                        "NONE -> an LED/GPIO pin needs an APB slave register (or a GPIO added in the IP Manager)"),
+                        "NONE -> for an LED/GPIO pin turn it on: " + ("gen_soc --set PERI_GPIO_0=1 ..." if hard else
+                        "--soc-set GPIO0=1 GPIO0Width=<1, 2, 4, 8, 16 or 32>") + " (efinity-project-new)"),
              "APB slaves: " + (", ".join(apb) or "none")]
     if hard:
         lines.append(f"hard SoC with on-die {str(h.get('DDR_MEMORY_TYPE', 'DDR')).strip(chr(34))} controller "
@@ -142,12 +148,19 @@ def soc_config(folder, soc):
     clk = soc_clocks(folder)
     if clk:
         lines.append("SoC clocks (keep these PLL outputs, whatever their names): " + ", ".join(clk))
-    boot = sorted(folder.glob("embedded_sw/*/software/standalone/bootloader/src/bootloaderConfig.h"))
+    boot = fw_glob(folder, "software/standalone/bootloader/src/bootloaderConfig.h")
     if boot:
         t = boot[0].read_text(encoding="utf-8", errors="replace")
         mem = re.search(r"USER_SOFTWARE_MEMORY\s+(0x[0-9a-fA-F]+)", t)
         fl = re.search(r"USER_SOFTWARE_FLASH\s+(0x[0-9a-fA-F]+)", t)
-        lines.append(f"boot: firmware read from flash {fl.group(1) if fl else '?'} to {mem.group(1) if mem else '?'}")
+        at, src = fl.group(1) if fl else "?", ""
+        own = own_bootloader(folder)
+        if own:  # as in flash.py: a prebuilt bootloader's own code tells the address, not bootloaderConfig.h
+            hexname, found, _ = own
+            if not (fl and int(at, 16) in found):
+                at = f"{found[0]:#x}" if len(found) == 1 else "?"
+            src = f" (from the embedded {hexname}, not bootloaderConfig.h)"
+        lines.append(f"boot: firmware read from flash {at} to {mem.group(1) if mem else '?'}{src}")
         keep = []
         if on("SPI0"):
             keep.append("SPI0 + its flash pins (the bootloader reads the firmware over SPI0)")

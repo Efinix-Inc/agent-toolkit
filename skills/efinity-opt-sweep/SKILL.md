@@ -8,9 +8,10 @@ description: "Sweep the place-and-route optimization levels and pick the best on
 Sweep the place-and-route optimisation levels and pick the best. Use when timing fails with defaults, before a seed sweep.
 
 ## Steps
-1. Check router iterations in the route report of the last build.
-2. Run in the background: `efx_run_pnr_sweep.bat <project>.xml sweep_opt_levels`.
-3. Read `timing.sum.rpt` for each level and pick the best.
+1. Check router iterations in `outflow/<project>.log` of the last build (`Routing Succeeded ... taking N iterations`).
+2. Run in the background: `efx_run_pnr_sweep.bat <project>.xml sweep_opt_levels` (`--nJobs 2` before the project name runs two at a time). It tries the three `CONGESTION` and three `TIMING` levels; for `POWER_1/2`, set the level in the project and build.
+   **On Efinity 2026.2.305 use this command, not `efx_run_aoe.bat sweep ... opt_lvl`:** place and route needs the level names in upper case, which this command passes (KB-BUILD-002).
+3. Read `run_sweep_*/timing.sum.rpt` and pick the best. Identical numbers for every level mean the option was not applied.
 4. Set that level in the project and rebuild once.
 
 ## Choosing levels

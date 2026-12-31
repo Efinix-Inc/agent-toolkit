@@ -8,11 +8,13 @@ description: "Record every build and flash, and bundle a reproducible report for
 Record every build and flash in a CSV, and bundle a reproducible report for Efinix support or a collaborator. Use `agent-toolkit/tools/run_log.py`.
 
 ## Steps
+`build.cmd` (its FPGA step, `map-only` too) and `flash.cmd` (`--reboot` too) add their own row with the measured time: do not log those by hand. Use the timer for everything else, such as SoC generation, firmware, tests or a whole task.
+
 1. **Time every step with the clock**, never by hand:
    ```
-   python agent-toolkit/tools/run_log.py start --step fpga-build
+   python agent-toolkit/tools/run_log.py start --step uart-test
    ... run the step ...
-   python agent-toolkit/tools/run_log.py end --step fpga-build --kind build --result PASS --change "retiming=1" --note "WNS +0.12"
+   python agent-toolkit/tools/run_log.py end --step uart-test --kind other --result PASS --note "all 8 menu options"
    ```
    `end` writes the measured duration. Rows go to `.agent-cache/run-log.csv` (time, kind, step, git commit, change, result, duration s, note).
    Use `add --kind ... --result ...` only for an event with no duration; never type a `--duration` you did not measure.

@@ -7,6 +7,9 @@ Usage (from the repo root):
          [--drop-pll pll_inst2 ...]                 whole PLL blocks to remove
          [--drop-clock i_sysclk_div_2 ...]          output clocks to remove from kept PLLs
                                                     (clocks of a --drop-pll PLL go with it; listing them is harmless)
+         [--drop-jtag jtag_inst2 ...]               JTAG user TAPs to remove (e.g. the template's debug core).
+                                                    Needed when the template has more than one; pass it empty
+                                                    to keep them all and wire each in the top RTL
          [--keep-mipi]                              keep MIPI D-PHY blocks (dropped by default)
          [--tie NAME=gnd|vcc|none ...]              set a kept output pin's tied_option: gnd/vcc = constant
                                                     level with no RTL port, none = driven by the top RTL
@@ -24,7 +27,7 @@ Copies <t>.xml, <t>.peri.xml and the SDC the project names (<t>.sdc or e.g. cons
 and the kept ip/<core>/ folders, then:
   .xml       project name, top module, design files (<name>.v + --design-file), sdc/peri names,
              efx:ip entries and include paths limited to --keep-ip, debug profile off
-  .peri.xml  removes unkept GPIO blocks, --drop-pll PLLs, --drop-clock outputs, MIPI D-PHY blocks
+  .peri.xml  removes unkept GPIO blocks, --drop-pll PLLs, --drop-clock outputs, --drop-jtag TAPs, MIPI D-PHY blocks
   .sdc       removes every line that names a removed pin, clock or block; drops removed clocks from
              set_clock_groups (a group left empty is removed)
 Whole elements are removed; pin locations, I/O standards and PLL settings of kept blocks are untouched.
@@ -44,6 +47,7 @@ ap.add_argument("--keep-ip", nargs="+", required=True)
 ap.add_argument("--keep-gpio", nargs="+", required=True)
 ap.add_argument("--drop-pll", nargs="*", default=[])
 ap.add_argument("--drop-clock", nargs="*", default=[])
+ap.add_argument("--drop-jtag", nargs="*", default=None)
 ap.add_argument("--keep-mipi", action="store_true")
 ap.add_argument("--tie", nargs="*", default=[])
 ap.add_argument("--soc-set", nargs="*", default=[])
@@ -107,6 +111,24 @@ for pll in a.drop_pll:
     if hit:
         sys.exit(f"FAIL: --drop-pll {pll} drives SoC clocks ({'; '.join(hit)}); keep it"
                  + ("" if a.soc_set else " (if the new SoC drops that clock, e.g. DDR=0, pass --soc-set)"))
+_peri0 = src[".peri.xml"].read_text(encoding="utf-8")
+_plls = {m.group(1): m.group(0) for m in re.finditer(r'<efxpt:pll name="([^"]+)".*?</efxpt:pll>', _peri0, flags=re.S)
+         if m.group(1) not in a.drop_pll}
+for pll, blk in _plls.items():  # Efinity's design rule check rejects a PLL without its feedback or reference clock
+    for role, pat in (("feedback clock", r'\sfeedback_clock_name="([^"]+)"'), ("reference clock", r'\sref_clock_name="([^"]+)"')):
+        for clk in re.findall(pat, blk):
+            gone = clk in a.drop_clock or any(
+                f'comp_output_clock name="{clk}"' in m.group(0) for m in re.finditer(
+                    r'<efxpt:pll name="([^"]+)".*?</efxpt:pll>', _peri0, flags=re.S) if m.group(1) in a.drop_pll)
+            if gone:
+                sys.exit(f"FAIL: {clk} is the {role} of {pll}, which is kept; keep {clk}, or drop {pll} too")
+_ref = [m.group(1) for m in re.finditer(r'<efxpt:comp_gpio name="([^"]+)".*?</efxpt:comp_gpio>', _peri0, flags=re.S)
+        if 'conn_type="pll_clkin"' in m.group(0)]
+_ref_kept = [n for n in _ref if any(k.fullmatch(n) for k in keep)]
+_ext = [pll for pll, blk in _plls.items() if 'ref_clock_mode="external"' in blk]
+if len(_ref_kept) < min(len(_ext), len(_ref)):
+    sys.exit(f"FAIL: {', '.join(_ext)} take their reference clock from a pin; add it to --keep-gpio "
+             f"(reference pins: {', '.join(_ref)}; kept: {', '.join(_ref_kept) or 'none'})")
 removed = set()  # names that must disappear from the SDC
 
 
@@ -153,6 +175,16 @@ for clk in a.drop_clock:
         sys.exit(f"FAIL: output clock {clk} not found")
     peri = re.sub(pat, "", peri)
     removed.add(clk)
+taps = dict(re.findall(r'<efxpt:jtag name="([^"]+)" jtag_def="([^"]+)"', peri))
+if len(taps) > 1 and a.drop_jtag is None:  # a kept TAP that the new top does not wire fails the build on a missing TDI/TDO pin
+    sys.exit(f"FAIL: the template has {len(taps)} JTAG user TAPs ({', '.join(f'{n}={d}' for n, d in taps.items())}). Keep the one its "
+             "top RTL wires to the SoC, and drop the others (a Logic Analyzer / VIO core): --drop-jtag <name>")
+for tap in a.drop_jtag or []:
+    m = re.search(r'[ \t]*<efxpt:jtag name="' + re.escape(tap) + r'".*?</efxpt:jtag>\r?\n', peri, flags=re.S)
+    if not m:
+        sys.exit(f"FAIL: JTAG user TAP {tap} not found (the template has: {', '.join(taps) or 'none'})")
+    removed.update(names_in(m.group(0)))
+    peri = peri.replace(m.group(0), "")
 if not a.keep_mipi:
     m = re.search(r"<efxpt:mipi_dphy_info>.*?</efxpt:mipi_dphy_info>", peri, flags=re.S)
     if m:
@@ -200,7 +232,7 @@ x = re.sub(r'[ \t]*<efx:sdc_file name="(?!' + re.escape(f"{N}.sdc") + r'")[^"]+"
 x = re.sub(r'[ \t]*<efx:ip instance_name="([^"]+)".*?</efx:ip>\r?\n',
            lambda m: m.group(0) if m.group(1) in a.keep_ip else "", x, flags=re.S)
 inc_keep = {"."} | {f"ip/{i}" for i in a.keep_ip}
-x = re.sub(r'[ \t]*<efx:param name="include" value="([^"]*)"[^>]*/>\r?\n',
+x = re.sub(r'[ \t]*<efx:param name="(?:include|hdl_include_dir)" value="([^"]*)"[^>]*/>\r?\n',
            lambda m: m.group(0) if m.group(1) in inc_keep else "", x)
 x = re.sub(r'(<efx:param name="profile" value=")[^"]*(")', r"\g<1>NONE\2", x)
 

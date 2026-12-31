@@ -21,7 +21,7 @@ Translate vendor synthesis attributes and pragmas into Efinity ones.
 ## Steps
 1. Find every attribute and pragma in the RTL.
 2. Replace using the table; keep the original as a comment on the same line for review.
-3. List attributes with no Efinity equivalent (e.g. placement or IOB attributes) and what replaces them, if anything (Interface Designer, SDC, or nothing).
+3. List attributes with no Efinity equivalent (e.g. placement attributes) and what replaces them, if anything (Interface Designer, SDC, or nothing). I/O register (IOB) attributes do have one: `syn_peri_port` (efinity-attributes).
 4. Rebuild and check in `map.rpt` that memories and DSPs came out as intended (efinity-reports).
 
 ## Rules

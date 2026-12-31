@@ -8,7 +8,8 @@
 Add --raw to print exact bytes with \r and \n visible (Python repr) instead of decoded lines.
 --pattern and --text accept several words without quotes (joined with spaces).
 
-Output is also saved to .agent-cache/uart-<port>.log (relative to the current folder).
+Output is also saved to .agent-cache/uart-<port>.log (text) and uart-<port>.bin (the exact bytes received, for tools that
+read binary data), relative to the current folder. Each run replaces both files.
 expect/send exit 0 when the pattern (a regular expression) is seen, 1 on timeout, 2 on error.
 --seconds and --timeout mean the same (how long to listen); give either one.
 On Linux ports are /dev/ttyUSB* and are opened exclusively, so a port another program holds is reported, as on Windows.
@@ -26,7 +27,8 @@ try:
     import serial
     from serial.tools import list_ports
 except ImportError:
-    sys.exit("pyserial missing: run  pip install pyserial")
+    sys.exit("pyserial missing in this Python: run the tool through efx.cmd / efx.sh (Efinity's Python has it), "
+             "or  pip install pyserial")
 
 
 RAW = False
@@ -38,11 +40,25 @@ def log_path(port):
     return p
 
 
-def read_until(ser, pattern, timeout):
+DROPPED = "the USB port dropped out (normal when a bitstream load resets the board's USB chip); reopened, text may be missing"
+
+
+def read_until(box, pattern, timeout, reopen):
+    """box = [open port]. The port can vanish while a bitstream loads: reopen it until the time is over."""
     rx = re.compile(pattern) if pattern else None
     buf, end = "", time.time() + timeout
     while time.time() < end:
-        data = ser.read(ser.in_waiting or 1)
+        try:
+            if box[0] is None:
+                box[0] = reopen()
+                print(f"NOTE: {DROPPED}")
+            data = box[0].read(box[0].in_waiting or 1)
+        except OSError:  # serial.SerialException is one
+            if box[0] is not None:
+                close(box[0])
+                box[0] = None
+            time.sleep(0.3)
+            continue
         if data:
             buf += data.decode("iso-8859-1", errors="replace")
             if rx and rx.search(buf):
@@ -50,12 +66,22 @@ def read_until(ser, pattern, timeout):
     return buf, False
 
 
+def close(ser):
+    try:
+        ser.close()
+    except OSError:
+        pass
+
+
 def report(port, text, found, pattern):
-    log_path(port).write_text(text, encoding="utf-8")
+    raw = log_path(port).with_suffix(".bin")
+    raw.write_bytes(text.encode("iso-8859-1"))  # read_until decoded one byte to one character
+    with open(log_path(port), "w", encoding="utf-8", newline="") as f:
+        f.write(text)
     if RAW:
         print(f"{'FOUND' if found else 'NOT FOUND'}: {pattern!r}" if pattern else "RAW:")
         print("  " + repr(text))
-        print(f"-- {len(text)} bytes (full log: {log_path(port)})")
+        print(f"-- {len(text)} bytes (full log: {log_path(port)}, exact bytes: {raw.name})")
         return
     lines = text.splitlines()
     if pattern:
@@ -63,7 +89,7 @@ def report(port, text, found, pattern):
         print(f"{'FOUND' if found else 'NOT FOUND'}: {pattern!r}")
         for l in hits[:10]:
             print("  match:", l)
-    print(f"-- last {min(10, len(lines))} of {len(lines)} lines (full log: {log_path(port)})")
+    print(f"-- last {min(10, len(lines))} of {len(lines)} lines (full log: {log_path(port)}, exact bytes: {raw.name})")
     for l in lines[-10:]:
         print(l)
 
@@ -100,12 +126,15 @@ def main():
         bufs, stop = {}, threading.Event()
 
         def grab(dev):
-            try:
-                with serial.Serial(dev, a.baud, timeout=0.1, **serial_kwargs()) as s:
-                    while not stop.is_set():
-                        bufs[dev] = bufs.get(dev, b"") + s.read(4096)
-            except serial.SerialException:
-                bufs[dev] = None
+            while not stop.is_set():
+                try:
+                    with serial.Serial(dev, a.baud, timeout=0.1, **serial_kwargs()) as s:
+                        bufs[dev] = bufs.get(dev) or b""
+                        while not stop.is_set():
+                            bufs[dev] += s.read(4096)
+                except OSError:
+                    bufs.setdefault(dev, None)  # None: never opened, so another program holds it
+                    time.sleep(0.3)  # else it dropped out during a bitstream load: reopen
 
         ts = [threading.Thread(target=grab, args=(p.device,), daemon=True) for p in list_ports.comports()]
         for t in ts:
@@ -122,27 +151,33 @@ def main():
         return 0 if len(hit) == 1 else 1
     if not a.port:
         ap.error("--port is required")
+    def open_port():
+        return serial.serial_for_url(a.port, a.baud, bytesize=8, parity="N", stopbits=1, timeout=0.1, **(serial_kwargs() if not a.port.startswith(("socket:", "rfc2217:", "loop:")) else {}))
+
     try:
-        ser = serial.serial_for_url(a.port, a.baud, bytesize=8, parity="N", stopbits=1, timeout=0.1, **(serial_kwargs() if not a.port.startswith(("socket:", "rfc2217:", "loop:")) else {}))
+        box = [open_port()]
     except serial.SerialException as e:
         print(f"ERROR: cannot open {a.port}: {e} (is another program using it?)")
         return 2
-    with ser:
+    try:
         if a.cmd == "capture":
-            text, _ = read_until(ser, None, a.seconds)
+            text, _ = read_until(box, None, a.seconds, open_port)
             report(a.port, text, False, None)
             return 0
         if a.cmd == "send":
             if a.text is None:
                 ap.error("--text is required")
-            ser.reset_input_buffer()
+            box[0].reset_input_buffer()
             eol = {"crlf": "\r\n", "lf": "\n", "cr": "\r", "none": ""}[a.eol]
-            ser.write((a.text + eol).encode("iso-8859-1"))
+            box[0].write((a.text + eol).encode("iso-8859-1"))
         if a.cmd == "expect" and not a.pattern:
             ap.error("--pattern is required")
-        text, found = read_until(ser, a.pattern, a.timeout)
+        text, found = read_until(box, a.pattern, a.timeout, open_port)
         report(a.port, text, found, a.pattern)
         return 0 if (found or not a.pattern) else 1
+    finally:
+        if box[0] is not None:
+            close(box[0])
 
 
 if __name__ == "__main__":
