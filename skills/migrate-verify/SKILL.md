@@ -8,7 +8,7 @@ description: "Prove the ported design behaves like the original: run the origina
 Prove the ported design behaves like the original: run the original testbench with Efinix models, compare outputs, and compare resources and timing before vs after. Final step of every port.
 
 ## Steps
-1. Remove vendor simulation libraries from the testbench; use Efinix models from `<efinity>/pt/sim_models/verilog`.
+1. Remove vendor simulation libraries from the testbench; use Efinix models: core primitives (`efx_*.v`) in `<efinity>/sim_models/verilog`, interface blocks (`EFX_*.v`) in `<efinity>/pt/sim_models/verilog`.
 2. Run RTL and post-map simulation (efinity-sim: `--flow rtlsim`, `--flow mapsim`).
 3. Compare outputs with the original design's results (saved outputs or golden vectors): report the first mismatch time and signal.
 4. Compare resources (LUT, FF, BRAM, DSP) and fmax with the original (efinity-reports, efinity-timing).

@@ -8,12 +8,12 @@ description: "Extract the SoC address map from the generated BSP and check it ag
 Extract the SoC address map from the generated BSP and check it against the firmware's own headers and linker map. Use `agent-toolkit/tools/memmap.py`.
 
 ## Steps
-1. Find the BSP: `embedded_sw/<soc>/bsp/`. The generated `soc.h` is under `bsp/efinix/<bsp>/include/` (`<bsp>` is the one folder under `bsp/efinix/`, e.g. `EfxSapphireSoc`, or `EfxSapphireHpSoc_slb` on Ti375).
+1. Find the BSP: `embedded_sw/<soc>/bsp/`. The generated `soc.h` is under `bsp/efinix/<bsp>/include/` (`<bsp>` is the one folder under `bsp/efinix/`, normally `EfxSapphireSoc`). On Ti375 `<soc>` is `efx_hard_soc`, whatever the IP folder is called. Ignore `<soc>_bak`: it is the BSP from before an upgrade.
 2. Run `python agent-toolkit/tools/memmap.py --soc <path>/soc.h --check <app>/src` to list every address define in `soc.h` and every address define in the app's headers, and flag names present in both with different values.
 3. Also compare:
    - `build/<app>.map` (from sapphire-firmware-build): code and data fit in the RAM regions from `soc.h`.
    - `bsp/efinix/<bsp>/openocd/sapphire_soc_xsvd.json`: peripheral base addresses used by the IDE register view.
-   - `FAMILY_TYPE_TITANIUM` / `FAMILY_TYPE_TOPAZ` in `soc.h` (2025.1+) matches the board.
+   - `SYSTEM_DDR_BMB_SIZE` is the bus window (3.5 GB on EVSoC), not the memory fitted: check buffers against the real memory size.
    - Firmware flash address (efinity-flash) matches the boot address.
 4. Report mismatches only.
 

@@ -8,7 +8,7 @@ description: "Read the timing report and explain what limits fmax: clock summary
 Read the timing report and explain what limits fmax: clock summary, slack per clock pair, critical-path symptoms, high-fanout nets and clock definition mismatches.
 
 ## Steps
-0. Quick check: `python agent-toolkit\tools\reports.py <project-folder>` prints worst setup/hold slack per clock and resources (exit 1 if any slack is negative); `python agent-toolkit\tools\timing.py <project-folder> <project-name>` gives the overall worst slack only (used by build.cmd).
+0. Quick check: `python agent-toolkit\tools\reports.py <project-folder>` prints worst setup/hold slack per clock and resources (exit 1 if any slack is negative); `python agent-toolkit\tools\timing.py <project-folder>` gives the overall worst slack only (used by build.cmd).
 1. Open the timing report in `outflow/` (and `<project>.timing.rpt` details).
 2. **Clock summary**: for each clock, user target vs maximum possible frequency. `*` means capped at 1000 MHz by the global clock network. Note the geomean.
 3. **Slack**: list clock pairs with negative setup or hold slack. Negative = not closed.

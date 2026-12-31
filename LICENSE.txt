@@ -1,17 +1,17 @@
 ////////////////////////////////////////////////////////////////////////////////
 // Copyright (C) 2013-2026 Efinix Inc. All rights reserved.
 //
-// This   document  contains  proprietary information  which   is
-// protected by  copyright. All rights  are reserved.  This notice
-// refers to original work by Efinix, Inc. which may be derivitive
+// This document contains proprietary information which is
+// protected by copyright. All rights are reserved.  This notice
+// refers to original work by Efinix, Inc. which may be derivative
 // of other work distributed under license of the authors.  In the
 // case of derivative work, nothing in this notice overrides the
 // original author's license agreement.  Where applicable, the
-// original license agreement is included in it's original
+// original license agreement is included in its original
 // unmodified form immediately below this header.
 //
 // WARRANTY DISCLAIMER.
-//     THE  DESIGN, CODE, OR INFORMATION ARE PROVIDED “AS IS” AND
+//     THE DESIGN, CODE, OR INFORMATION ARE PROVIDED “AS IS” AND
 //     EFINIX MAKES NO WARRANTIES, EXPRESS OR IMPLIED WITH
 //     RESPECT THERETO, AND EXPRESSLY DISCLAIMS ANY IMPLIED WARRANTIES,
 //     INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTIES OF

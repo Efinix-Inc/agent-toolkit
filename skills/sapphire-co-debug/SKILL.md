@@ -12,7 +12,7 @@ Efinity 2025.2+ and RISC-V IDE 2025.2+.
 
 ## Enable
 1. SoC IP configuration, Debug tab (HRB tab on High-Performance SoC): turn on **Co-Debug**. It works only with the FPGA's JTAG User TAP and hides the Soft Debug Tap option. Regenerate.
-2. Set up debug signals in the Efinity Debug Wizard and compile (efinix-debug-core).
+2. Add a debug core on the TAP the SoC does not use, with the Debug Wizard or by hand (efinix-debug-core picks the flow), and compile.
 3. In the Efinity Debugger turn on **Shared**.
 4. Import the app in the RISC-V IDE; run `group.launch` (Run/Debug).
 5. **Always start RISC-V debugging first, then RTL.** If RTL starts first, OpenOCD closes; reconnect the Debugger.
@@ -31,7 +31,7 @@ Efinity 2025.2+ and RISC-V IDE 2025.2+.
 |---|---|
 | Non-existing file for co_debug_register | Efinity path used to generate the SoC moved: regenerate SoC in Efinity 2025.2+, delete and re-import project |
 | Error in Final Launch Sequence | Stale USB target: Restore Config (one kit) or Scan USB + Update (several). In a Linux VM set USB compatibility to 3.1 |
-| Debug Core UUID mismatch (Debugger) | Turn on Shared |
+| Debug Core UUID mismatch (Debugger) | With firmware debugging running: turn on **Shared**. Otherwise, or if it stays: wrong profile, old bitstream or stale core, see the UUID row in efinix-debug-capture |
 | Variable references empty selection: `${project_loc}` | Select the project before opening Launch Config Generator |
 
 ## Related

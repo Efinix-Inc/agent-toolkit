@@ -9,16 +9,17 @@ Build a one-page summary of the Efinity project and cache it, so later tasks do 
 
 ## Steps
 1. Find the project file: `<project>.xml` in the project folders (e.g. `cam_single\Ti60F225_dsi`), at most 3 levels below the repo root. If there are several, ask which one.
-2. Look for the cache at `.agent-cache/project-map.md`. If it exists and none of the files listed under "Inputs" in it is newer than the cache, use it and stop.
+2. Look for the cache at `.agent-cache/project-map-<project-folder-name>.md`. If it exists and none of the files listed under "Inputs" in it is newer than the cache, use it and stop.
 3. Otherwise start with `python agent-toolkit\tools\project.py <project-folder>` (prints NAME, XML, FAMILY, DEVICE, SOC), then collect:
    - **Device and family**: from `<project>.xml`.
    - **Top module and HDL sources**: from `<project>.xml`.
    - **IP cores**: one line per `ip/*/settings.json` (IP name, module name, key parameters such as clock frequency, number of cores, memory sizes).
    - **Interface**: `<project>.peri.xml` path; list of PLLs and clocks with frequencies.
    - **Timing**: SDC files in the project and their `create_clock` lines.
-   - **Firmware**: SoC folders under `embedded_sw/`, BSP path, apps under `embedded_sw/<soc>/software/*/*` that have a makefile.
+   - **Firmware**: SoC folders under `embedded_sw/`, BSP path, apps under `embedded_sw/<soc>/software/*/*` or one category folder deeper that have a makefile. Skip `<soc>_bak`.
    - **Board**: if the user said which board, record it.
-4. Write `.agent-cache/project-map.md` (about 40 lines max) with a final "Inputs" section listing every file read and its modification time.
+   For a copy under `.agent-cache/`, put the map inside that copy instead, so it does not replace the original's.
+4. Write `.agent-cache/project-map-<project-folder-name>.md` (about 40 lines max) with a final "Inputs" section listing every file read and its modification time.
 5. Add `.agent-cache/` to `.gitignore` if it is not there.
 
 ## Rules

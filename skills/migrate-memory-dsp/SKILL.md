@@ -11,7 +11,7 @@ Replace vendor BRAM and DSP macros with inferable RTL or Efinix primitives, and 
 1. List vendor memory and DSP instances: `RAMB18*`, `RAMB36*`, `altsyncram`, `DSP48*`, `altmult*`.
 2. For each, record width, depth, ports, read latency, output registers, init file, byte enables.
 3. Replace with inferable RTL (preferred) that keeps the same latency and port behaviour, or with an EFX primitive where inference cannot match.
-4. Estimate blocks with `efx_map_ramest --family <f> --device <d> --mode <m> --size <s>` and compare with the target device.
+4. Estimate blocks with `efx_map_ramest --family <f> --device <d> --mode <m> --size <depth>x<width>` and compare with the target device. For the fit in an existing project use `python agent-toolkit/tools/bram.py <project-folder> <width>x<depth>` (the order is the other way round).
 5. Build and confirm inference in `map.rpt` (efinity-reports); add `syn_ramstyle` / `syn_use_dsp` if needed (efinity-attributes).
 6. Simulate the replaced block against the original behaviour (migrate-verify).
 
@@ -20,7 +20,7 @@ Replace vendor BRAM and DSP macros with inferable RTL or Efinix primitives, and 
 - Read latency must match exactly; one cycle off breaks the design silently.
 
 ## Related
-efinity-attributes, efinity-reports, migrate-verify.
+efinity-attributes, efinity-reports, migrate-verify, efinity-external-memory (off-chip memory).
 
 ## Source
 Intel AN 307 (vendor port structure); Efinix Titanium [Primitives](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TIPRIM) and [Interfaces](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TiINTF) UGs (needed for exact mappings); [Efinity Synthesis UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-EFN-SYNTH) p7-22.

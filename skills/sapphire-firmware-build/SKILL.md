@@ -8,7 +8,7 @@ description: "Clean-build Sapphire RISC-V firmware from the command line with th
 Clean-build Sapphire RISC-V firmware from the command line with the BSP makefiles and the right debug or optimisation flags, then report size and errors.
 
 ## Steps
-1. Find the app folder: `embedded_sw/<soc>/software/<category>/<app>/` (it has a `makefile`).
+1. Find the app folder: `embedded_sw/<soc>/software/standalone/` or `freeRTOS/`, directly or one category folder down (it has a `makefile`).
 2. Make sure the RISC-V toolchain from the RISC-V IDE install is on PATH (efinity-doctor shows where). The BSP and toolchain must match: a BSP generated with Efinity 2026.1+ expects GCC 13.4.0 (IDE 2026.1+); older BSPs expect GCC 8.3.0.
 3. Choose flags (in the app makefile or on the make command line):
    | Variable | yes | no |
@@ -16,8 +16,8 @@ Clean-build Sapphire RISC-V firmware from the command line with the BSP makefile
    | `DEBUG` | `-g3`, needed for step debugging | no debug info, smaller |
    | `DEBUG_OG` | `-Og` | `-O0` |
    | `BENCH` (only when `DEBUG=no`) | `-O3` (speed) | `-Os` (size) |
-   The project default for DEBUG comes from `bsp/efinix/<bsp>/include/soc.mk`. For debugging use `DEBUG=yes`; for release use the default.
-4. In the app folder run `make clean` then `make` (add the variables, e.g. `make DEBUG=yes`). By hand also pass `BSP=efinix/<dir under bsp\efinix>` (e.g. `BSP=efinix/EfxSapphireSoc`); `build.cmd` sets it for you. This is the same as the IDE's Clean and Build Project (F7).
+   The project default for DEBUG comes from `bsp/efinix/<bsp>/include/soc.mk`. For debugging use `DEBUG=yes`; for release use `DEBUG=no`. Generated BSPs can set `DEBUG?=yes` there (seen on 2026.2), so the default is not a release build.
+4. In the app folder run `make clean` then `make all` (add the variables, e.g. `make all DEBUG=yes`). By hand also pass, on `make clean` too, `BSP=efinix/<dir under bsp\efinix>` (e.g. `BSP=efinix/EfxSapphireSoc`); `build.cmd` sets it for you. This is the same as the IDE's Clean and Build Project (F7).
 5. Check outputs in `build/`:
    | File | Use |
    |---|---|
@@ -32,7 +32,8 @@ Clean-build Sapphire RISC-V firmware from the command line with the BSP makefile
 
 ## Rules
 - Never edit `bsp/`; it is regenerated with the SoC.
-- No spaces in app names or paths.
+- No spaces in app names. A space in the repository path works with the toolkit.
+- Always name the target `all`: in the TinyML makefiles the default target only creates `build/`.
 
 ## Related
 efinity-build, sapphire-app-new, efinity-flash, sapphire-riscv-debug.

@@ -28,7 +28,7 @@ The source is a whole system (Platform Designer `.qsys`, Vivado block design) pl
    | SDRAM / DDR controller | The template's external memory (HyperRAM/DDR) or the lean SoC's on-chip RAM |
    | `altera_avalon_uart`, `axi_uartlite` | UART0 (`uart_write`, `uart_writeStr`, `uart_read`) |
    | JTAG UART (stdout) | UART0 (see step 1) |
-   | PIO output (`IOWR_ALTERA_AVALON_PIO_DATA(base, v)`, `XGpio_DiscreteWrite`) | SoC GPIO if present, else APB register (P3): `write_u32(v, addr)` |
+   | PIO output (`IOWR_ALTERA_AVALON_PIO_DATA(base, v)`, `XGpio_DiscreteWrite`) | SoC GPIO. If the SoC has none, turn it on (`--soc-set GPIO0=1 ...`, efinity-project-new); APB register (P3), `write_u32(v, addr)`, only as a last resort |
    | PIO input (`IORD_ALTERA_AVALON_PIO_DATA`), edge capture / IRQ | APB register read `read_u32(addr)` with a 2-flop synchroniser in RTL; add edge capture or a PLIC interrupt only if the firmware uses it |
    | `usleep(us)`, `alt_busy_sleep` | `bsp_uDelay(us)` (or `clint_uDelay(us, hz, reg)`) |
    | `alt_irq_register`, `alt_ic_isr_register` | PLIC + trap handler (BSP interrupt examples) |
@@ -46,7 +46,7 @@ The FPGA design around the SoC comes from efinity-project-new; this part is the 
    | UART init (pins, baud) | `bsp_init()` sets up `BSP_UART_TERMINAL` (UART0, 115200 8N1); pins are FPGA pins in the interface |
    | `serial.write` / `HAL_UART_Transmit` / `Serial.print` / `writeln!` | `uart_write(BSP_UART_TERMINAL, c)` per byte or `uart_writeStr(BSP_UART_TERMINAL, s)` (`driver/uart.h`, after `bsp_init()`) |
    | Polled `serial.read` / `HAL_UART_Receive` / `Serial.read` | `if (uart_readOccupancy(BSP_UART_TERMINAL)) c = uart_read(BSP_UART_TERMINAL);` |
-   | GPIO output (`set_high/low`, `HAL_GPIO_WritePin`, `digitalWrite`) | SoC GPIO driver if `templates.py` lists GPIO; otherwise an APB slave register: `write_u32(value, IO_APB_SLAVE_N_INPUT)` (`driver/io.h`; data first, address second), see efinity-project-new |
+   | GPIO output (`set_high/low`, `HAL_GPIO_WritePin`, `digitalWrite`) | SoC GPIO driver; if `templates.py` lists no GPIO, turn it on (`--soc-set GPIO0=1 ...`). Only if the SoC may not change, an APB slave register: `write_u32(value, IO_APB_SLAVE_N_INPUT)` (`driver/io.h`; data first, address second), see efinity-project-new |
    | Delays (`delay_ms`, `HAL_Delay`, `cortex_m::delay`) | `clint_uDelay(usec, hz, reg)` from `driver/clint.h` (CLINT base and clock in `bsp.h` / `soc.h`) |
    | Interrupt handlers (`#[interrupt]`, `USARTx_IRQHandler`) | PLIC + trap handler as in the BSP interrupt examples |
    | Active-low LED (e.g. Blue Pill PC13) | Keep the logic level as a `#define`; board polarity may differ |
@@ -70,7 +70,7 @@ The FPGA design around the SoC comes from efinity-project-new; this part is the 
 - Custom soft-CPU instructions or accelerators: flag them; they need RTL work.
 
 ## Related
-sapphire-app-new, sapphire-firmware-build, sapphire-memory-map, sapphire-riscv-debug.
+sapphire-hard-soc (read first when the target is Ti375), sapphire-app-new, sapphire-firmware-build, sapphire-memory-map, sapphire-riscv-debug.
 
 ## Source
 Intel AN 307 (vendor port structure); Efinix Titanium [Primitives](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TIPRIM) and [Interfaces](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TiINTF) UGs (needed for exact mappings); [Sapphire SoC UG](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=SAPPHIREUG).

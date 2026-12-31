@@ -3,6 +3,8 @@ rem Locate Efinity (and the RISC-V IDE unless NO_IDE=1), then run Efinity's setu
 rem Override with EFINITY_DIR / RISCV_IDE / OPENOCD; otherwise the newest under C:\Efinity is used.
 if not defined EFINITY_DIR for /d %%d in (C:\Efinity\20*) do set "EFINITY_DIR=%%d"
 if not exist "%EFINITY_DIR%\bin\setup.bat" (echo FAIL: Efinity not found; set EFINITY_DIR & exit /b 1)
+rem 2026.2+ setup.bat fills PATH only once per window; clear its flag so another version set here takes over.
+set "EFINITY_ENV_INITIALIZED="
 call "%EFINITY_DIR%\bin\setup.bat" >nul
 set "EFX_PY=%EFINITY_DIR%\python311\bin\python.exe"
 rem The IP Manager (SoC generation) needs EFINITY_USER_DIR; the GUI keeps it in %LOCALAPPDATA%\efinity\user_dir.ini.

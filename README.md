@@ -27,14 +27,14 @@ build → flash → boot-check loop without opening a GUI.
 
 ## What's included
 
-**49 skills** in four groups:
+**58 skills** in four groups, plus pin maps for six development kits and four plug-in cards (`boards/`):
 
 ### Efinity FPGA flow (`efinity-*`)
 
 | Area | Skills |
 |---|---|
 | Setup | `efinity-doctor` (check PC, tools and versions), `efinity-install` (drivers, helpers, patches), `efinity-project-map` (one-page project summary) |
-| Design | `efinity-project-new` (new project, clone-and-trim from a template), `efinity-project-settings`, `efinity-attributes`, `efinity-rtl-lint`, `efinity-interface` (pins, PLLs, `.peri.xml`) |
+| Design | `efinity-project-new` (new project, clone-and-trim from a template), `efinity-project-settings`, `efinity-attributes`, `efinity-rtl-lint`, `efinity-interface` (pins, PLLs, `.peri.xml`), `efinity-ip` (change, add, upgrade or remove IP Manager cores), `efinity-external-memory` (change memory type or size) |
 | Build and verify | `efinity-build` (SoC → bitstream → timing → firmware), `efinity-sim`, `efinity-reports`, `efinity-messages` |
 | Timing | `efinity-timing`, `efinity-sta-tcl`, `efinity-sdc-write`, `efinity-sdc-lint`, `efinity-cdc`, `efinity-seed-sweep`, `efinity-opt-sweep`, `efinity-aoe`, `efinity-closure-options`, `efinity-lock-placement` |
 | Program | `efinity-flash` (combined bitstream + firmware image, SPI Active or JTAG Bridge, UART boot check) |
@@ -42,13 +42,17 @@ build → flash → boot-check loop without opening a GUI.
 
 ### Board and hardware debug (`efinix-*`)
 
-`efinix-board` (find, lock and reset boards), `efinix-uart` (serial capture and tests),
-`efinix-boot-debug` (why a flashed board does not run), `efinix-debug-core` (Logic Analyzer / Virtual I/O),
-`efinix-transceiver-debug` (BIST on transceiver devices), `efinix-knowledge-base` (solutions to common errors and questions, looked up by error text or question; grows with answers from the Efinix forum).
+`efinix-board` (find, lock and reset boards), `efinix-board-pins` (what each FPGA ball connects to on a
+development kit, from `boards/`), `efinix-uart` (serial capture and tests),
+`efinix-boot-debug` (why a flashed board does not run), `efinix-debug-core` (add a Logic Analyzer from the command line), `efinix-debug-wizard` (pick signals from the netlist),
+`efinix-debug-manual` (Virtual I/O or Logic Analyzer cores wired in the RTL), `efinix-debug-profiles` (several profiles, JTAG User TAPs) and
+`efinix-debug-capture` (run the debug session on the board),
+`efinix-transceiver-debug` (BIST on transceiver devices), `efinix-knowledge-base` (solutions to common errors and questions, looked up by error text or question; grows with answers from the Efinix forum),
+`efinix-docs` (searches the Efinix documents and answered forum threads offline through Efinix's `efinix-docs` search server, and installs that server when the user wants it; without it, skills use the PDF guide links as before).
 
 ### Sapphire RISC-V SoC (`sapphire-*`)
 
-`sapphire-app-new`, `sapphire-firmware-build`, `sapphire-memory-map`, `sapphire-riscv-debug` (OpenOCD + GDB),
+`sapphire-app-new`, `sapphire-firmware-build`, `sapphire-memory-map`, `sapphire-hard-soc` (Ti375 family hard SoC), `sapphire-riscv-debug` (OpenOCD + GDB),
 `sapphire-co-debug` (RTL and firmware debugging over one JTAG), `sapphire-jtag-chain`,
 `sapphire-qemu` (test firmware logic on QEMU without a board).
 
@@ -66,11 +70,12 @@ Every skill lives in `skills/<name>/SKILL.md`. Its frontmatter `description` tel
 | Component | Version | Notes |
 |---|---|---|
 | OS | Windows 10/11 (64-bit) or Linux (x86-64) | Windows uses the `.cmd` wrappers, Linux the matching `.sh` wrappers (bash) |
-| [Efinity](https://www.efinixinc.com/support/) | Tested with 2026.1 | Found under `C:\Efinity\<version>` (Windows) or `~/efinity/<version>`, `/opt/efinity/<version>`, `/usr/local/efinity/<version>` (Linux). Otherwise set `EFINITY_DIR` |
+| [Efinity](https://www.efinixinc.com/support/) | Tested with 2026.1 and 2026.2 | Found under `C:\Efinity\<version>` (Windows) or `~/efinity/<version>`, `/opt/efinity/<version>`, `/usr/local/efinity/<version>` (Linux). Otherwise set `EFINITY_DIR` |
 | Efinity RISC-V IDE | Same release as Efinity | Needed for Sapphire SoC projects. Found as `efinity-riscv-ide-*` in the same folders, or set `RISCV_IDE` |
 | Python | Efinity's bundled Python 3.11 | No separate install needed: `efx.cmd` / `efx.sh` run any tool with it. A system Python 3.8+ also works for tools that only read files |
 | make | GNU make | Linux only (firmware build). Windows uses the IDE's bundled `make` |
-| pyserial | any | Only for `uart.py` and the boot check in `flash.py` (`pip install pyserial`) |
+| pyserial | any | Only for `uart.py` and the boot check in `flash.py`. Efinity's Python already has it, so tools run through `efx.cmd` / `efx.sh` or `flash.cmd` / `flash.sh` need nothing more; for another Python, `pip install pyserial` |
+| Python 3.11–3.13, Git | | Only for the optional Efinix documentation search server (`efx_docs.py`). Python 3.14 and newer are not supported by its dependencies yet |
 | Board | Efinix development kit with FTDI USB | Programming-cable driver installed (see `efinity-install`). On Linux: Efinity's USB rules (`sudo <efinity>/bin/install_usb_driver.sh`) and membership of the `dialout` group for the UART |
 
 ## Installation
@@ -100,7 +105,7 @@ Agents discover skills in `.claude/skills/` (Claude Code) and `.agents/skills/` 
 Agent Skills tools). `sync_skills.py` writes a small pointer file there for every toolkit skill:
 
 ```
-python agent-toolkit\tools\sync_skills.py --write
+python agent-toolkit/tools/sync_skills.py --write
 ```
 
 Without `--write` it only checks and exits with 1 if any pointer is out of date. Pointers link to the
@@ -169,6 +174,11 @@ Each Windows `.cmd` wrapper has a Linux `.sh` twin with the same arguments.
 | `build.cmd` / `build.sh` | Sapphire SoC generation → `efx_run` → timing check → firmware `make` |
 | `gen_soc.cmd` / `gen_soc.sh` / `gen_sapphire.py` | Generates the Sapphire SoC and BSP headlessly. `--set KEY=VALUE` changes SoC parameters, duplicate interrupt IDs are caught before generation, and `--upgrade` moves the SoC IP to the version this Efinity ships |
 | `flash.cmd` / `flash.sh` / `flash.py` | Builds the combined bitstream + firmware image, flashes it (SPI Active or JTAG Bridge) and checks the UART boot banner. `--reboot` restarts from flash without writing; `--list-usb` lists boards |
+| `fpga.py` | Runs the Efinity FPGA build with checks before and after it; `build.cmd` / `build.sh` call it. `--check-only` runs the checks alone |
+| `ip.py` | Lists, inspects, changes and regenerates IP Manager cores, except the Sapphire SoC |
+| `bram.py` | Estimates whether memories fit in block RAM before a build |
+| `baseline.py` | Keeps one good build and compares later builds with it |
+| `la.py` | Logic Analyzer captures and Virtual I/O from a script, without the Debugger window |
 | `templates.py` | Lists projects that can be cloned for a new design: device, SoC configuration, pins, PLLs, and what must be kept for boot |
 | `trim_project.py` | Clones a project and trims pins, PLLs, clocks, IP and SDC in one call, with an optional lean SoC configuration |
 | `soc_ports.py` | Groups the generated SoC's ports and writes an instance skeleton with JTAG wired and unused ports tied off |
@@ -179,16 +189,18 @@ Each Windows `.cmd` wrapper has a Linux `.sh` twin with the same arguments.
 | `jtag_read.py` | Reads SoC registers over JTAG with the IDE's OpenOCD, for example to sample GPIO and prove an LED pattern |
 | `qemu_test.cmd` / `qemu_test.sh` / `qemu_test.py` | Compiles and runs hardware-free C tests on QEMU with the IDE's RISC-V GCC. No board or PC compiler needed |
 | `run_log.py` | Step timer, build/flash log and support bundle |
+| `efx_docs.py` | Installs, registers and queries the Efinix documentation search server (`status`, `install`, `register`, `search`, `pinout`, `examples`) |
 | `project.py` | Prints a project's name, device, family and SoC |
 | `sync_skills.py` | Creates and updates the agent skill pointers in the parent repository |
 
-Run any Python tool with `-h` for its options.
+Run any Python tool with `-h` for its options, for example `agent-toolkit\tools\efx.cmd uart.py -h`.
 
 ## Repository layout
 
 ```
 skills/<name>/SKILL.md   one skill per folder (instructions only)
 tools/                   scripts the skills run
+boards/                  development kit pin maps and parts lists, two CSVs per board revision, and daughter card pin maps in boards/cards/ (see boards/README.md)
 tools/qemu/              QEMU 'virt' harness used by qemu_test.py
 ```
 
@@ -203,12 +215,15 @@ to your project's `.gitignore`.
 - Tested end to end (SoC generation with `--upgrade`, build, JTAG Bridge flash, `--reboot`, UART boot check, GPIO
   read over JTAG) with Efinity 2026.1 and RISC-V IDE 2026.1 on the **Ti375C529 Development Kit** (hard Sapphire
   SoC), using Efinity's `efx_hard_soc` reference design and its `gpio/gpioDemo` app.
+- Tested with Efinity 2026.2.305 on the **Ti60F225 Development Kit**: SoC upgrade, build, JTAG Bridge flash and UART
+  boot check.
 - The Linux `.sh` wrappers are tested on Ubuntu 22.04 against the Efinity folder layout, but not yet with a Linux
   Efinity install or a board attached to a Linux PC.
-- Skills describe GUI steps (Interface Designer, IP Manager, Debugger) that the user performs; the agent prepares and checks them.
+- Most Interface Designer, IP Manager and Debugger work runs from scripts. Some steps still need the GUI, such as
+  picking signals in the Debug Wizard: the user performs those, and the agent prepares and checks them.
 
-Please report problems, with the Efinity version, device and the tool's `FAIL` line, in the issue tracker of
-the project you got the toolkit from, or to [Efinix support](https://www.efinixinc.com/support/).
+Please report problems, with the Efinity version, device and the tool's `FAIL` line, in the
+[agent-toolkit issue tracker](https://github.com/Efinix-Inc/agent-toolkit/issues), or to [Efinix support](https://www.efinixinc.com/support/).
 
 ## Contributing
 

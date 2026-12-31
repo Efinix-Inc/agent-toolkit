@@ -10,10 +10,10 @@ Use Efinity synthesis attributes to make synthesis build the intended hardware (
 ## Attribute reference
 | Need | Attribute / tool |
 |---|---|
-| Estimate BRAM blocks | `efx_map_ramest --family <f> --device <d> --mode <m> --size <s> [--size2 <s2>]` |
+| Estimate BRAM blocks | For a whole project: `bram.py` (`<width>x<depth>`, efinity-build). One memory: `efx_map_ramest --family <f> --device <d> --mode <m> --size <depth>x<width> [--size2 <depth>x<width>] [--be 1]`. **The two tools take the size in opposite order**: the same text gives a very different count |
 | RAM as block RAM or registers | `syn_ramstyle = "block_ram"` / `"registers"` |
 | ROM as block ROM or logic | `syn_romstyle = "block_rom"` / `"logic"` |
-| RAM decomposition | `syn_ramdecomp = "area"` / `"power"` |
+| RAM decomposition | `syn_ramdecomp = "area"` / `"power"` (leave it out for speed, the default) |
 | Shift registers (Titanium only) | `syn_srlstyle = "srl"` / `"registers"` / `"reg_srl"` |
 | Skip RAM init | `skip_ram_init` |
 | Use DSP for a multiply | `syn_use_dsp` (EFX_MULT; MAC packing on Titanium) |

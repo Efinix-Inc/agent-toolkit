@@ -10,7 +10,7 @@ Check board-level differences when moving to an Efinix device: configuration mod
 ## Steps
 1. Configuration: mode (SPI active/passive, JTAG), flash part and size; check the flash holds bitstream + firmware (efinity-flash layout).
 2. I/O: list each bank, its VCCIO and the I/O standards assigned to it; flag banks mixing incompatible standards.
-3. Pinout: every top-level signal has a package pin that supports its standard and function (clock-capable, LVDS, DDR).
+3. Pinout: every top-level signal has a package pin that supports its standard and function (clock-capable, LVDS, DDR). On an Efinix development kit, check what each pin is wired to with efinix-board-pins.
 4. Power: core and I/O supply voltages match the device data sheet.
 
 ## Rules
@@ -18,7 +18,7 @@ Check board-level differences when moving to an Efinix device: configuration mod
 - The user confirms the board; the agent only checks.
 
 ## Related
-migrate-io, efinity-interface, efinity-flash.
+migrate-io, efinity-interface, efinity-flash, efinix-board-pins.
 
 ## Source
 Intel AN 307 (vendor port structure); Efinix Titanium [Primitives](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TIPRIM) and [Interfaces](https://www.efinixinc.com/support/docsdl.php?s=ef&pn=UG-TiINTF) UGs (needed for exact mappings).

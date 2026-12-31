@@ -10,8 +10,9 @@ Run a place-and-route seed sweep, pick the best seed and apply it, and tell real
 ## Steps
 1. From the project folder run in the background (takes N x compile time):
    `efx_run_pnr_sweep.bat <project>.xml sweep_seeds --num_seeds N` (or `--start_seed S --end_seed E`).
+   Efinity 2026.2+ (the script above still runs but is deprecated): `efx_run_aoe.bat sweep -x <project>.xml seed -N <n> -S <start>`; put `-n <jobs>` before `seed`.
    Use N = 5-10; for designs using more than 50% of DSPs, 3-4 seeds is enough.
-2. Parse each `timing.sum.rpt` into a table: seed, fmax per clock, worst slack. Details are in `run_sweep_<x>/seed_N/outflow`.
+2. Parse each `timing.sum.rpt` into a table: seed, fmax per clock, worst slack. Details are in `run_sweep_<x>/seed_N/outflow`. The 2026.2 command writes `run_AOE*/AOE_results.rpt` instead, takes one extra compile, and ranks by the geometric mean of all clocks: build the slack table yourself from `run_AOE*/1-seed/seed-N/outflow/*.timing.rpt`, and include the project's current seed.
 3. Set the best seed in the project, recompile once and confirm the result.
 
 ## Reading the results

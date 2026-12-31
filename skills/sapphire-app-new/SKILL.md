@@ -9,8 +9,9 @@ Create a new Standalone or FreeRTOS firmware app from the Sapphire BSP, or bring
 
 ## Steps
 1. Find the SoC folder: `embedded_sw/<soc>/` (if several SoCs, ask which). Confirm `embedded_sw/<soc>/bsp/` exists.
-2. Choose the category folder: `embedded_sw/<soc>/software/standalone/` or `.../freertos/`. A new folder at the same level becomes a new category.
-3. Create `<app>/` (no spaces in the name) by copying the closest bundled example (e.g. `software\standalone\uart`), then rename `PROJ_NAME`. A working standalone makefile (Sapphire BSP, Efinity 2026.1):
+   Efinity 2026.2+: a **new** SoC defaults to the HAL software API; an upgraded project stays on `LEGACY`. The driver names in these skills (`uart_write`, `bsp_printf`, `soc.h` names) are the Legacy API. Check `EFX_SOFTWARE_API` in the BSP's `bsp.h`; on a HAL BSP follow its own example apps, or choose Legacy under Software API in the IP Manager.
+2. Choose the category folder: `embedded_sw/<soc>/software/standalone/` or `.../freeRTOS/`. A new folder at the same level becomes a new category.
+3. Create `<app>/` (no spaces in the name) by copying the closest bundled example (e.g. `software\standalone\uart\uartEchoDemo`), then rename `PROJ_NAME`. `STANDALONE` is the path up to the `standalone` folder: `..` for an app directly in it, `../..` inside a category folder. A working makefile for an app directly in `standalone\`:
    ```make
    PROJ_NAME=<app>
 

@@ -12,7 +12,7 @@ Check RTL against the Efinix synthesis coding rules before building, so problems
 2. Check each file for:
    | Rule | Why |
    |---|---|
-   | Incomplete `if` / `case` in combinational logic (missing `else` / `default`) | Infers latches built from LUTs |
+   | Incomplete `if` / `case` in combinational logic (missing `else` / `default`) | Infers latches built from LUTs. Text search cannot prove this: confirm in the synthesis log and `map.rpt` after a `map-only` build |
    | Asynchronous set or reset | Prefer synchronous; async costs resources and timing |
    | A flip-flop with both set and reset | Not supported well; rewrite |
    | Internal tri-states (`z` not at a top-level port) | Not available inside the fabric |

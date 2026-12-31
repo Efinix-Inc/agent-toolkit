@@ -26,7 +26,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from project import find, ide_dirs  # noqa: E402
+from project import find, fw_glob, ide_dirs  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("project")
@@ -55,7 +55,7 @@ def openocd_exe():
     sys.exit("JTAG FAIL: OpenOCD not found; set RISCV_IDE (env.cmd / env.sh do) or OPENOCD=<path to openocd>")
 
 
-ocd_dirs = sorted(proj.glob("embedded_sw/*/bsp/efinix/*/openocd"))
+ocd_dirs = fw_glob(proj, "bsp/efinix/*/openocd")
 if not ocd_dirs:
     sys.exit("JTAG FAIL: no embedded_sw/*/bsp/efinix/*/openocd folder; generate the SoC first (gen_soc.cmd)")
 ocd = ocd_dirs[0]
@@ -67,7 +67,7 @@ for c in cfgs:
 
 words = []  # (address, label)
 if a.gpio is not None:
-    soc_h = sorted(proj.glob("embedded_sw/*/bsp/efinix/*/include/soc.h"))
+    soc_h = fw_glob(proj, "bsp/efinix/*/include/soc.h")
     m = soc_h and re.search(rf"#define\s+SYSTEM_GPIO_{a.gpio}_IO_CTRL\s+(0x[0-9a-fA-F]+)", soc_h[0].read_text(errors="replace"))
     if not m:
         sys.exit(f"JTAG FAIL: SYSTEM_GPIO_{a.gpio}_IO_CTRL not in soc.h (GPIO{a.gpio} not in this SoC?)")
@@ -78,13 +78,15 @@ elif a.addr is not None:
 else:
     ap.error("give an address or --gpio N")
 
-cmds = ["init"]
+# debug*.cfg halts every core when it starts (4 on the Ti375 hard SoC), so every core has to be resumed, not only one
+RESUME = "foreach t [target names] {catch {targets $t; resume}}"
+cmds = ["init"] + ([RESUME] if a.no_halt else [])
 for s in range(a.samples):
     if not a.no_halt:
         cmds.append("halt")
     cmds += [f"mdw {w:#x}" for w, _ in words]
     if not a.no_halt:
-        cmds.append("resume")
+        cmds.append(RESUME)
     if s < a.samples - 1:
         cmds.append(f"sleep {a.interval_ms}")
 cmds.append("shutdown")
@@ -95,11 +97,34 @@ for c in cfgs:
     args += ["-f", str(c)]
 for c in cmds:
     args += ["-c", c]
-r = subprocess.run(args, cwd=str(ocd.parent), capture_output=True, text=True, timeout=60 + a.samples * a.interval_ms / 1000)
-out = r.stdout + r.stderr
+
+
+def openocd(argv):
+    r = subprocess.run(argv, cwd=str(ocd.parent), capture_output=True, text=True, timeout=60 + a.samples * a.interval_ms / 1000)
+    return r.stdout + r.stderr
+
+
+out = openocd(args)
+if re.search(r"unable to open ftdi|no device found", out, re.I):
+    # The BSP names the board "... Dev Board" for some kits whose USB name is "... Development Kit", and the other way round.
+    m = re.search(r"^\s*(ftdi[ _]device_desc)\s+\"?([^\"\n]+?)\"?\s*$", cfgs[0].read_text(errors="replace"), re.M)
+    base = m and re.sub(r"\s*(Dev Board|Development Kit)$", "", m.group(2))
+    for name in ([f"{base} Development Kit", f"{base} Dev Board"] if m else []):
+        if name == m.group(2):
+            continue
+        at = args.index(str(cfgs[0])) + 1  # right after ftdi*.cfg: debug*.cfg runs init itself, and then it is too late
+        second = openocd(args[:at] + ["-c", f'{m.group(1)} "{name}"'] + args[at:])
+        if not re.search(r"unable to open ftdi|no device found", second, re.I):  # board found: from here on its result counts
+            print(f'NOTE: the board\'s USB name is "{name}", but {cfgs[0].name} says "{m.group(2)}". Firmware debugging with '
+                  "that file needs the same correction, in a copy of it")
+            out = second
+            break
 vals = re.findall(r"^(0x[0-9a-fA-F]+):\s+([0-9a-fA-F]{8})", out, re.M)
 if not vals:
     print("\n".join(out.strip().splitlines()[-15:]))
+    if a.no_halt and not re.search(r"unable to open ftdi|no device found", out, re.I):
+        sys.exit("JTAG FAIL: the board was found, but this CPU cannot be read while it runs. Leave out --no-halt (each read "
+                 "stops the CPU for a few ms)")
     sys.exit("JTAG FAIL: no memory read (JTAG busy? wrong board/TAP ID? design without the JTAG user TAP?)")
 label = {w: l for w, l in words}
 for i, (ad, v) in enumerate(vals):

@@ -8,7 +8,7 @@ description: "Run RTL or post-synthesis simulation through the Efinity flow and 
 Run RTL or post-synthesis simulation through the Efinity flow and summarise the result as text instead of opening a waveform viewer.
 
 ## Steps
-1. Find the testbench: default `<project>_tb.v` with top `top_sim`, unless the user names another.
+1. Find the testbench: Efinity looks for `<project>_tb.v`. Read the testbench's module name from the file and always pass it with `--tb_top`: left out, Efinity uses the name in the project's simulation settings, or `sim`.
 2. Run from the project folder:
    - RTL: `efx_run.bat <project>.xml --flow rtlsim --tb <tb file> --tb_top <tb top>`
    - Post-map: `efx_run.bat <project>.xml --flow map` then `--flow mapsim` with the same `--tb` options.
@@ -17,9 +17,9 @@ Run RTL or post-synthesis simulation through the Efinity flow and summarise the 
 4. If a waveform is needed, make sure the testbench has `$dumpfile` / `$dumpvars`, then turn the VCD into a short text summary (signal changes around the failure time only).
 
 ## Rules
-- iVerilog cannot simulate encrypted IP or SystemVerilog: use `--modelsim` or say so.
+- Efinity's iVerilog flow stops on SystemVerilog and cannot read encrypted IP: use `--modelsim`, or run `iverilog -g2012` by hand on your own files.
 - RTL simulation passes but post-map fails -> synthesis issue: check efinity-rtl-lint and efinity-reports.
-- Efinix primitive simulation models are in `<efinity>/pt/sim_models/verilog`.
+- Simulation models: core primitives for post-map netlists (`efx_*.v`) in `<efinity>/sim_models/verilog`; interface blocks (`EFX_*.v`) in `<efinity>/pt/sim_models/verilog`.
 
 ## Related
 efinity-rtl-lint, efinity-reports, migrate-verify.

@@ -5,7 +5,7 @@ description: "Create a new Efinity FPGA project (device, top module, sources, in
 
 # efinity-project-new
 
-Create a new Efinity project that efinity-build can compile. Efinity has no command that creates a project: projects are made in the GUI Project Editor, which writes `<name>.xml`. So either copy and edit a known-good project file, or have the user create it in the GUI. Never write project XML from scratch.
+Create a new Efinity project that efinity-build can compile. Projects are normally made in the GUI Project Editor, which writes `<name>.xml` (recent releases also have Python scripting for this; it is not tested with this toolkit). So either copy and edit a known-good project file, or have the user create it in the GUI. Never write project XML from scratch.
 
 ## Inputs (ask for anything missing)
 | Input | Example |
@@ -37,22 +37,24 @@ Everything the board needs (device, timing model, PLL, UART and LED pins, JTAG u
    - **RGB LED**: if the LED pin is one colour of an RGB LED (template pin names like `LED1_R`/`LED1_G`/`LED1_B`, or the board schematic), keep the other colour pins of the same LED too (add them to `--keep-gpio`), so P5 can drive them off. A pin dropped by the trim is left undriven and its colour may stay lit.
    - **PLLs/clocks**: the PLL(s) that make the SoC, peripheral and memory clocks; drop the rest.
    - **Pin names**: template names that no longer describe the job (Ti60F225 `hbc_cal_pass` = D17 green, `LED1_R` = D17 red, `o_led` = D17 blue) can be renamed in step 3 with `--rename hbc_cal_pass=led_g LED1_R=led_r o_led=led_b`; the top RTL then uses the new names. `--keep-gpio` and `--tie` still take the template names.
-   - **Tied pins**: `templates.py` marks template outputs that are constants (`TIED gnd`/`TIED vcc`, e.g. Ti60F225 `LED0_R/G/B`, `LED1_R`). To drive one from RTL, keep it and pass `--tie <pin>=none`; to keep an unused LED colour off without RTL, keep it tied (`--tie <pin>=gnd` for active-high LEDs). Never edit `.peri.xml` by hand (sed) for this.
-   - **SoC size: lean by default.** Use the **lean SoC** (pass `--soc-set DDR=0 OCRSize=<power of 2 >= app + stack + 1 KB bootloader, e.g. 32768> GPIO0=1 GPIO0Width=<LED/switch bits>` to `trim_project.py` in step 3, and drop the memory IP, its PLL and pins) whenever the source program runs from on-chip memory (MCU flash/SRAM such as STM32, Nios/MicroBlaze on-chip RAM such as `ONCHIP_PROGMEM`) and uses no external RAM. It matches the source and saves logic, clocks and timing margin (Ti60F225: logic about 20% -> 10%, global clocks 8 -> 3-4). Keep the template's full SoC only when the app needs external RAM (frame buffers, heap larger than on-chip RAM, Linux) or the user asks for it. State the choice and the reason in the report.
+   - **Tied pins**: `templates.py` marks template outputs that are constants (`TIED gnd`/`TIED vcc`, e.g. Ti60F225 `LED0_R/G/B`, `LED1_R`). To drive one from RTL, keep it and pass `--tie <pin>=none`; to keep an unused LED colour off without RTL, keep it tied (`--tie <pin>=gnd` for active-high LEDs). Do not hand-edit `.peri.xml` for this; the tool also checks it.
+   - **SoC size: lean by default.** Use the **lean SoC** (pass `--soc-set DDR=0 OCRSize=<power of 2 >= app + stack + 1 KB bootloader, e.g. 32768> GPIO0=1 GPIO0Width=<1, 2, 4, 8, 16 or 32: round the LED/switch bits up>` to `trim_project.py` in step 3, and drop the memory IP, its PLL and pins) whenever the source program runs from on-chip memory (MCU flash/SRAM such as STM32, Nios/MicroBlaze on-chip RAM such as `ONCHIP_PROGMEM`) and uses no external RAM. It matches the source and saves logic, clocks and timing margin (Ti60F225: logic about 20% -> 10-12%, global clocks 8 -> 3-4). Keep the template's full SoC only when the app needs external RAM (frame buffers, heap larger than on-chip RAM, Linux) or the user asks for it. State the choice and the reason in the report.
 3. **Clone and trim in one call** (copies `<t>.xml`, `.peri.xml`, `.sdc` and the kept `ip\` folders, then fixes project name, top module, design files, IP list, include paths, debug profile; removes unkept pins, PLLs, clock outputs, MIPI blocks and every SDC line that names them):
    ```
    python agent-toolkit\tools\trim_project.py --template <t-folder> --out <new-folder> --name <name>
           --keep-ip SapphireSoc hbram --design-file ip/hbram/hbram.sv
           --keep-gpio i_arstn pllin o_led "system_uart_0_io_(rxd|txd)" "system_spi_0_io_.*" "hbc_.*"
-          --drop-pll <unused PLL> --drop-clock <unused PLL outputs> [--tie LED0_B=none ...]
+          --drop-pll <unused PLL> --drop-clock <unused PLL outputs> [--drop-jtag jtag_inst2] [--tie LED0_B=none ...]
           [--soc-set DDR=0 OCRSize=32768 GPIO0=1 GPIO0Width=8 ...] [--rename hbc_cal_pass=led_g ...]
    ```
+   **Two JTAG user TAPs** (a template with a Logic Analyzer or VIO core): the trim stops and lists them; drop the debug core's one with `--drop-jtag`, or the build fails on its missing TDI/TDO pins.
    **Lean SoC in the same call**: pass the SoC changes as `--soc-set` (same syntax as `gen_soc.cmd --set`). The trim then writes them into the copied `settings.json`, knows which SoC clocks the new SoC still has (with `DDR=0` there is no `io_memoryClk`, so the HyperRAM PLL, e.g. Ti60F225 `pll_inst3`, can go in `--drop-pll`) and checks interrupt IDs. One trim, one SoC generation: never trim into a staging folder and trim again.
+   The PLL feedback clock (e.g. Ti60F225 `i_fb_clk`) and the PLL reference pin (`pllin`) must stay with their PLL; the trim stops if one is dropped.
    **Interrupt IDs**: enabling a block can reuse an ID another enabled block has (Ti60F225 template: `GPIO0_INT_ID0=6` = `USER_0_INTR_ID=6`). The trim and `gen_soc.cmd` stop with `FIX: ... GPIO0_INT_ID0=8`; add that to `--soc-set`. The IP Manager's own message for this is `[CONCAT_VALIDATE_PARAMS]` followed by an unrelated `FileNotFoundError`.
    The Sapphire SoC IP is copied as `settings.json` only; step 4 generates the rest, so no stale SoC files are left.
    Run with `--dry-run` first; it lists kept and dropped pins and warns about keep patterns that matched nothing. It never changes pin locations, I/O standards or PLL settings of kept blocks.
 4. **Generate the SoC and BSP**: `agent-toolkit\tools\gen_soc.cmd <new-folder>` (sets up Efinity, including `EFINITY_USER_DIR`, then runs `gen_sapphire.py`).
-   **Lean SoC** (optional, see step 2): pass the parameters as `--soc-set` in step 3 (preferred: one pass), or later with `gen_soc.cmd <new-folder> --set DDR=0 OCRSize=32768 GPIO0=1 GPIO0Width=8` (no external memory, 32 KB on-chip RAM, GPIO for LEDs/switches). Drop the memory controller IP, its PLL and pins in step 3, and keep `Frequency`/`PeriFrequency` equal to the PLL outputs feeding the SoC clocks. Without DDR the generated bootloader sits at the top of on-chip RAM and copies the app from `USER_SOFTWARE_FLASH`, so the app must fit in on-chip RAM minus about 1 KB; check `bootloaderConfig.h` after generating.
+   **Lean SoC** (optional, see step 2): pass the parameters as `--soc-set` in step 3 (preferred: one pass), or later with `gen_soc.cmd <new-folder> --set DDR=0 OCRSize=32768 GPIO0=1 GPIO0Width=8` (no external memory, 32 KB on-chip RAM, GPIO for LEDs/switches). Drop the memory controller IP, its PLL and pins in step 3, and keep `Frequency`/`PeriFrequency` equal to the PLL outputs feeding the SoC clocks. Without DDR the generated bootloader sits at the top of on-chip RAM and copies the app from `USER_SOFTWARE_FLASH`, so the app must fit in on-chip RAM minus about 1 KB; check `bootloaderConfig.h` after generating. On Efinity 2026.2 a template from an older release needs `gen_soc.cmd <new-folder> --upgrade` here (efinity-build); the linker sizes for on-chip RAM are then set for you.
 5. **Write the top RTL** `<name>.v`. Start from the generated instance skeleton instead of the template's top file: `python agent-toolkit\tools\soc_ports.py <new-folder> --use uart0 spi0 apb0 ddrA --out .agent-cache\soc_inst.v` (groups every SoC port, wires JTAG to the interface's JTAG user TAP, ties off every group not in `--use`, marks the rest `/* TODO */`). Read the template's top RTL only for memory-controller pins not covered by the patterns below. Connect clock, reset, UART, JTAG debug and memory; tie unused SoC inputs to their inactive value; leave unused outputs open. Top-level port names must match `<name>.peri.xml`. Use the patterns in **Top RTL patterns** below as they apply.
 6. **Firmware app**: sapphire-app-new in `embedded_sw\<SoC>\software\standalone\<app>`. Put hardware-free logic in its own `.c` and test it with `agent-toolkit\tools\qemu_test.cmd` (no board, no PC compiler needed).
 7. **Build** with efinity-build using `skip-ip` (the SoC is already generated): `agent-toolkit\tools\build.cmd <folder> <app> skip-ip`, then `python agent-toolkit\tools\reports.py <folder>` for resources and slack. Fix errors from the first build (usually a top port that is not in the interface or an interface signal not in the top) and rebuild.
@@ -116,7 +118,7 @@ Use when there is no project for the target device. The SoC configuration and pr
 5. Route A steps 5, 6, 7. Run efinity-doctor's version checks: the target device must be supported by the installed Efinity and RISC-V IDE.
 
 ## Route B: template copy
-1. **Pick a template**: the closest existing project with the same family and device, from this repo, the board's Efinix example designs, or the examples in `%EFINITY_HOME%\project\` (e.g. `helloworld`). Check a candidate with `python agent-toolkit\tools\project.py <folder>` (prints NAME, FAMILY, DEVICE, SOC).
+1. **Pick a template**: the closest existing project with the same family and device, from this repo, the board's Efinix example designs, or the examples in `%EFINITY_HOME%\project\` that have a project `.xml` (e.g. `Ti60F225_devkit_tutorial`, `pt_demo`; `helloworld` has none). Check a candidate with `python agent-toolkit\tools\project.py <folder>` (prints NAME, FAMILY, DEVICE, SOC).
    - No suitable template: the user creates the project in the GUI (start it with `<efinity>\bin\setup.bat --run`), **File > Create Project**, then continue at step 5. Give the user these values for the Project Editor:
      | Tab | Fill in |
      |---|---|
@@ -137,7 +139,7 @@ Use when there is no project for the target device. The SoC configuration and pr
 7. **Sapphire SoC** (only if needed): the user configures it in the IP Manager, which writes `ip\<SoC>\settings.json` and the `embedded_sw\<SoC>\` BSP. Create the first firmware app with sapphire-app-new.
 8. **First build**:
    - With a Sapphire SoC: efinity-build (`agent-toolkit\tools\build.cmd <folder> <app>`).
-   - FPGA only: `build.cmd` needs a firmware app, so instead run `efx_run.bat <name>.xml` in the project folder after `agent-toolkit\tools\env.cmd`, then `python agent-toolkit\tools\timing.py <folder> <name>`.
+   - FPGA only: `build.cmd` needs a firmware app, so instead run `cmd.exe //c "agent-toolkit\tools\efx.cmd" fpga.py <folder>`, then `python agent-toolkit\tools\timing.py <folder> <name>`.
 9. **Version control** (efinity-vcs): commit `<name>.xml`, `<name>.peri.xml`, the SDC, sources and `ip\*\settings.json`; ignore `outflow\`, `work_*\` and firmware `build\`.
 
 ## Rules
@@ -157,4 +159,4 @@ No `python` on PATH? Run the same tool with Efinity's Python: `agent-toolkit\too
 efinity-doctor, efinity-interface, efinity-sdc-write, sapphire-app-new, efinity-build, efinity-vcs, migrate-inventory.
 
 ## Source
-Efinity online user guide: Project Editor (efinixinc.com/docs-html/efinity/topics/efn-project-editor.html), Quick Start, efx_run Script, Appendix Shortcuts; project file format from agent-toolkit\tools\project.py.
+Efinity help installed with the software: Project Editor (`<efinity>/doc/topics/efn-project-editor.html`), Quick Start, efx_run Script, Appendix Shortcuts; project file format from agent-toolkit\tools\project.py.

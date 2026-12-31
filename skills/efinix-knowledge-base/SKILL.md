@@ -41,7 +41,7 @@ IDs are `KB-<area>-<nnn>`, then a short title. Keep each field to a line or two.
 | Applies to | Efinity / RISC-V IDE versions, device family or device, OS if relevant |
 | Cause | One line |
 | Solution | Concrete steps or a command |
-| Fixed in | Release that removes the issue, `open`, or `n/a` when it is expected behaviour |
+| Fixed in | Release that removes the issue, `open`, or `n/a` when it is expected behaviour. Leave the line out if not known |
 | Verified | Where and when the solution was confirmed (board or tool run, date) |
 | Source | User guide page, application note, or forum thread (see below) |
 
@@ -82,7 +82,7 @@ IDs are `KB-<area>-<nnn>`, then a short title. Keep each field to a line or two.
 - Always tell the user which entry you used.
 
 ## Related
-efinity-messages (EFX message codes), efinity-doctor, efinity-build, efinity-flash, efinix-boot-debug, efinix-uart.
+efinity-messages (EFX message codes), efinix-docs (search the Efinix documents when no entry matches), efinity-doctor, efinity-build, efinity-flash, efinix-boot-debug, efinix-uart.
 
 ## Source
 Entries record their own sources. Process: toolkit practice (not from an Efinix user guide).
